@@ -1,0 +1,709 @@
+[
+ {
+  "sport": "Track",
+  "name": "UNH",
+  "mileage": 43.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Track",
+  "name": "Philips Exeter",
+  "mileage": 34.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Track",
+  "name": "Track at New Balance",
+  "mileage": 63.0,
+  "tolls": true,
+  "tollAmount": 0.53
+ },
+ {
+  "sport": "Track",
+  "name": "Sanborn Regional High School",
+  "mileage": 36.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Track",
+  "name": "SNHU",
+  "mileage": 5.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Track",
+  "name": "USM",
+  "mileage": 105.0,
+  "tolls": true,
+  "tollAmount": 9.5
+ },
+ {
+  "sport": "Track",
+  "name": "Taconic Hills High School Craryville NY",
+  "mileage": 0,
+  "tolls": false,
+  "tollAmount": 0
+ },
+ {
+  "sport": "Track",
+  "name": "Souhegan High School",
+  "mileage": 0,
+  "tolls": false,
+  "tollAmount": 0
+ },
+ {
+  "sport": "Track",
+  "name": "Smith College",
+  "mileage": 0,
+  "tolls": false,
+  "tollAmount": 0
+ },
+ {
+  "sport": "Track",
+  "name": "Oyster River",
+  "mileage": 41.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Track",
+  "name": "Merrimack HS",
+  "mileage": 0,
+  "tolls": false,
+  "tollAmount": 0
+ },
+ {
+  "sport": "Track",
+  "name": "Dartmouth",
+  "mileage": 0,
+  "tolls": false,
+  "tollAmount": 0
+ },
+ {
+  "sport": "Track",
+  "name": "Armory, NY",
+  "mileage": 0.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Track",
+  "name": "Alvirne",
+  "mileage": 20.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Track",
+  "name": "Umass-Amherst",
+  "mileage": 111.0,
+  "tolls": true,
+  "tollAmount": 0.7
+ },
+ {
+  "sport": "Track",
+  "name": "Reggie Lewis Center Boston, Ma",
+  "mileage": 0,
+  "tolls": false,
+  "tollAmount": 0
+ },
+ {
+  "sport": "Track",
+  "name": "Nashua South",
+  "mileage": 21.0,
+  "tolls": true,
+  "tollAmount": 0.7
+ },
+ {
+  "sport": "Track",
+  "name": "Nashua North",
+  "mileage": 0,
+  "tolls": false,
+  "tollAmount": 0
+ },
+ {
+  "sport": "Track",
+  "name": "Monadnock",
+  "mileage": 0,
+  "tolls": false,
+  "tollAmount": 0
+ },
+ {
+  "sport": "Track",
+  "name": "Memorial High School",
+  "mileage": 8.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Track",
+  "name": "Hormel Stadium, Medford MA",
+  "mileage": 0,
+  "tolls": false,
+  "tollAmount": 0
+ },
+ {
+  "sport": "Track",
+  "name": "Dedham, Northeastern",
+  "mileage": 0,
+  "tolls": false,
+  "tollAmount": 0
+ },
+ {
+  "sport": "Track",
+  "name": "Bow High School",
+  "mileage": 0,
+  "tolls": false,
+  "tollAmount": 0
+ },
+ {
+  "sport": "Track",
+  "name": "Winnisquam High School",
+  "mileage": 0,
+  "tolls": false,
+  "tollAmount": 0
+ },
+ {
+  "sport": "Track",
+  "name": "West High School",
+  "mileage": 5.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Track",
+  "name": "Portsmouth High School",
+  "mileage": 49.0,
+  "tolls": true,
+  "tollAmount": 0.7
+ },
+ {
+  "sport": "Track",
+  "name": "Plymouth",
+  "mileage": 58.0,
+  "tolls": true,
+  "tollAmount": 0.7
+ },
+ {
+  "sport": "Track",
+  "name": "Pelham HS",
+  "mileage": 27.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Track",
+  "name": "Newton North",
+  "mileage": 0,
+  "tolls": false,
+  "tollAmount": 0
+ },
+ {
+  "sport": "Track",
+  "name": "Newport High School",
+  "mileage": 0,
+  "tolls": false,
+  "tollAmount": 0
+ },
+ {
+  "sport": "Track",
+  "name": "Monadnock Regional High School",
+  "mileage": 0,
+  "tolls": false,
+  "tollAmount": 0
+ },
+ {
+  "sport": "Track",
+  "name": "Monadnock Park",
+  "mileage": 0,
+  "tolls": false,
+  "tollAmount": 0
+ },
+ {
+  "sport": "Track",
+  "name": "Manchester, Vermont",
+  "mileage": 0,
+  "tolls": false,
+  "tollAmount": 0
+ },
+ {
+  "sport": "Track",
+  "name": "Londonderry HS",
+  "mileage": 14.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Track",
+  "name": "Livingston Park",
+  "mileage": 5.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Track",
+  "name": "Lebanon HS",
+  "mileage": 59.0,
+  "tolls": true,
+  "tollAmount": 0.7
+ },
+ {
+  "sport": "Track",
+  "name": "Hollis-Brookline",
+  "mileage": 0,
+  "tolls": false,
+  "tollAmount": 0
+ },
+ {
+  "sport": "Track",
+  "name": "Hingham High School",
+  "mileage": 80.0,
+  "tolls": true,
+  "tollAmount": 0.7
+ },
+ {
+  "sport": "Track",
+  "name": "Gordon College",
+  "mileage": 65.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Track",
+  "name": "Derryfield",
+  "mileage": 0,
+  "tolls": false,
+  "tollAmount": 0
+ },
+ {
+  "sport": "Track",
+  "name": "Conval",
+  "mileage": 0,
+  "tolls": false,
+  "tollAmount": 0
+ },
+ {
+  "sport": "Track",
+  "name": "Conant High School",
+  "mileage": 0,
+  "tolls": false,
+  "tollAmount": 0
+ },
+ {
+  "sport": "Track",
+  "name": "Clinton HS",
+  "mileage": 0,
+  "tolls": false,
+  "tollAmount": 0
+ },
+ {
+  "sport": "Track",
+  "name": "Central High School",
+  "mileage": 0,
+  "tolls": false,
+  "tollAmount": 0
+ },
+ {
+  "sport": "Track",
+  "name": "Central Connecticut State Univ.",
+  "mileage": 0,
+  "tolls": false,
+  "tollAmount": 0
+ },
+ {
+  "sport": "Track",
+  "name": "Bedford High school",
+  "mileage": 0,
+  "tolls": false,
+  "tollAmount": 0
+ },
+ {
+  "sport": "Track",
+  "name": "Cony High school",
+  "mileage": 162.0,
+  "tolls": true,
+  "tollAmount": 8.7
+ },
+ {
+  "sport": "Track",
+  "name": "Highland Park",
+  "mileage": 90.0,
+  "tolls": true,
+  "tollAmount": 0.7
+ },
+ {
+  "sport": "Track",
+  "name": "Hopkinton Fair Grounds",
+  "mileage": 26.0,
+  "tolls": true,
+  "tollAmount": 0.7
+ },
+ {
+  "sport": "Track",
+  "name": "Pinkerton Academy",
+  "mileage": 21.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Track",
+  "name": "UNH (No Travel)",
+  "mileage": 0.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Track",
+  "name": "USM(No Travel)",
+  "mileage": 0.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Track",
+  "name": "Plymouth (Not travel)",
+  "mileage": 0.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Track",
+  "name": "Gainesville, Florida",
+  "mileage": 0.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Track",
+  "name": "Bates College",
+  "mileage": 132.0,
+  "tolls": true,
+  "tollAmount": 3.25
+ },
+ {
+  "sport": "Track",
+  "name": "Lexington High School",
+  "mileage": 49.0,
+  "tolls": true,
+  "tollAmount": 0.7
+ },
+ {
+  "sport": "Track",
+  "name": "Reading High School",
+  "mileage": 44.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Track",
+  "name": "St. Joes College of Me",
+  "mileage": 112.0,
+  "tolls": true,
+  "tollAmount": 3.73
+ },
+ {
+  "sport": "Track",
+  "name": "Woburn High School",
+  "mileage": 48.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Track",
+  "name": "Burlington High School",
+  "mileage": 46.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Track",
+  "name": "St. Paul\u2019s School",
+  "mileage": 18.0,
+  "tolls": true,
+  "tollAmount": 0.7
+ },
+ {
+  "sport": "Track",
+  "name": "Uconn",
+  "mileage": 119.0,
+  "tolls": true,
+  "tollAmount": 1.2
+ },
+ {
+  "sport": "Track",
+  "name": "Innovation Academy",
+  "mileage": 29.0,
+  "tolls": true,
+  "tollAmount": 0.7
+ },
+ {
+  "sport": "Track",
+  "name": "Spaulding High School",
+  "mileage": 44.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Track",
+  "name": "Conley Stadium",
+  "mileage": 109.0,
+  "tolls": true,
+  "tollAmount": 0.7
+ },
+ {
+  "sport": "Track",
+  "name": "Fitchburg State",
+  "mileage": 40.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Track",
+  "name": "Track at New Balance(No Travel)",
+  "mileage": 0.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Track",
+  "name": "URI",
+  "mileage": 131.0,
+  "tolls": true,
+  "tollAmount": 0.7
+ },
+ {
+  "sport": "Track",
+  "name": "Providence Career and Technical Academy",
+  "mileage": 83.0,
+  "tolls": true,
+  "tollAmount": 0.7
+ },
+ {
+  "sport": "Track",
+  "name": "New Balance (No Travel)",
+  "mileage": 0.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Track",
+  "name": "Ocean Breeze",
+  "mileage": 0.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Track",
+  "name": "Bryant University",
+  "mileage": 102.0,
+  "tolls": true,
+  "tollAmount": 0.7
+ },
+ {
+  "sport": "Track",
+  "name": "Stoneham High School",
+  "mileage": 49.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Track",
+  "name": "Mascoma",
+  "mileage": 74.0,
+  "tolls": true,
+  "tollAmount": 0.7
+ },
+ {
+  "sport": "Track",
+  "name": "So. Conn. State",
+  "mileage": 0,
+  "tolls": false,
+  "tollAmount": 0
+ },
+ {
+  "sport": "Track",
+  "name": "Wilmington High School",
+  "mileage": 42.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Track",
+  "name": "UMASS-Lowell",
+  "mileage": 34.0,
+  "tolls": true,
+  "tollAmount": 0.7
+ },
+ {
+  "sport": "Track",
+  "name": "University of Louisville",
+  "mileage": 0.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Track",
+  "name": "Hanover HS",
+  "mileage": 74.0,
+  "tolls": true,
+  "tollAmount": 0.7
+ },
+ {
+  "sport": "Track",
+  "name": "IMG",
+  "mileage": 0.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Baseball",
+  "name": "White Park",
+  "mileage": 18.0,
+  "tolls": true,
+  "tollAmount": 0.7
+ },
+ {
+  "sport": "Baseball",
+  "name": "Derryfield Park",
+  "mileage": 5.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Baseball",
+  "name": "Riley Park",
+  "mileage": 10.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Baseball",
+  "name": "Londonderry High School",
+  "mileage": 15.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Baseball",
+  "name": "Bedford SAU",
+  "mileage": 10.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Baseball",
+  "name": "LAFA",
+  "mileage": 15.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Baseball",
+  "name": "Lang Field",
+  "mileage": 48.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Baseball",
+  "name": "Woodman Park",
+  "mileage": 43.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Baseball",
+  "name": "Gil Stadium",
+  "mileage": 5.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Baseball",
+  "name": "Souhegan HS",
+  "mileage": 20.0,
+  "tolls": true,
+  "tollAmount": 0.7
+ },
+ {
+  "sport": "Baseball",
+  "name": "Merimack Valley",
+  "mileage": 25.0,
+  "tolls": true,
+  "tollAmount": 0.7
+ },
+ {
+  "sport": "Baseball",
+  "name": "Hillsboro-Deering High School",
+  "mileage": 28.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Baseball",
+  "name": "Merrimack High School",
+  "mileage": 13.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Baseball",
+  "name": "Leary Field",
+  "mileage": 49.0,
+  "tolls": true,
+  "tollAmount": 0.53
+ },
+ {
+  "sport": "Baseball",
+  "name": "Laconia Memorial Field",
+  "mileage": 42.0,
+  "tolls": true,
+  "tollAmount": 0.7
+ },
+ {
+  "sport": "Baseball",
+  "name": "Prescott Park (Meridith)",
+  "mileage": 56.0,
+  "tolls": true,
+  "tollAmount": 0.7
+ },
+ {
+  "sport": "Baseball",
+  "name": "Chase Field",
+  "mileage": 32.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Baseball",
+  "name": "Concord Memorial Park",
+  "mileage": 16.0,
+  "tolls": true,
+  "tollAmount": 0.7
+ },
+ {
+  "sport": "Baseball",
+  "name": "Rollins",
+  "mileage": 16.0,
+  "tolls": true,
+  "tollAmount": 0.7
+ },
+ {
+  "sport": "Baseball",
+  "name": "Mascenic High School",
+  "mileage": 50.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ },
+ {
+  "sport": "Baseball",
+  "name": "Michelle Memorial Park",
+  "mileage": 29.0,
+  "tolls": false,
+  "tollAmount": 0.0
+ }
+]

@@ -1,0 +1,1902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Gig Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Roboto+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root{
+    --navy:#1c2b3a;
+    --navy-deep:#121d28;
+    --cream:#f6f3ec;
+    --paper:#fffdf8;
+    --brass:#b8892b;
+    --brass-light:#e0b563;
+    --track:#3f6b4a;
+    --clay:#a1483d;
+    --line:#dcd6c6;
+    --ink:#26313d;
+    --ink-soft:#6b7480;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 24px 80px;}
+
+  /* Header / scoreboard */
+  header.top{
+    background:var(--navy);
+    border-radius:10px;
+    padding:22px 28px;
+    color:var(--cream);
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:18px;
+    box-shadow:0 4px 0 var(--brass);
+  }
+  .brand{display:flex;flex-direction:column;gap:2px;}
+  .eyebrow{
+    font-family:'Roboto Mono',monospace;
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--brass-light);
+  }
+  .brand h1{
+    font-family:'Oswald',sans-serif;
+    font-weight:600;
+    font-size:28px;
+    margin:0;
+    letter-spacing:.01em;
+  }
+  .scoreboard{display:flex;gap:0;border-radius:6px;overflow:hidden;border:1px solid rgba(255,255,255,.12);}
+  .score-cell{
+    padding:10px 18px;
+    text-align:center;
+    border-right:1px solid rgba(255,255,255,.12);
+    min-width:96px;
+  }
+  .score-cell:last-child{border-right:none;}
+  .score-val{
+    font-family:'Roboto Mono',monospace;
+    font-weight:700;
+    font-size:22px;
+    color:var(--brass-light);
+    line-height:1.1;
+  }
+  .score-label{
+    font-size:10px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:#b9c2cc;
+    margin-top:3px;
+  }
+
+  /* Panel */
+  .panel{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:20px 22px;
+    margin-top:20px;
+  }
+  .panel h2{
+    font-family:'Oswald',sans-serif;
+    font-size:15px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    margin:0 0 14px;
+    color:var(--navy);
+    display:flex;align-items:center;gap:8px;
+  }
+  .panel h2::before{content:"";width:4px;height:14px;background:var(--brass);display:inline-block;border-radius:2px;}
+
+  /* Filters */
+  .filters{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;}
+  .field{display:flex;flex-direction:column;gap:4px;}
+  .field label{font-size:11px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.05em;}
+  select, input[type=text], input[type=date], input[type=number]{
+    font-family:'Inter',sans-serif;
+    font-size:13.5px;
+    padding:8px 10px;
+    border:1px solid var(--line);
+    border-radius:6px;
+    background:#fff;
+    color:var(--ink);
+    min-width:140px;
+  }
+  select:focus, input:focus{outline:2px solid var(--brass-light); outline-offset:1px;}
+  .btn{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:13px;
+    padding:9px 16px;
+    border-radius:6px;
+    border:none;
+    cursor:pointer;
+    transition:transform .08s ease;
+  }
+  .btn:active{transform:scale(.97);}
+  .btn-primary{background:var(--navy);color:var(--cream);}
+  .btn-brass{background:var(--brass);color:var(--navy-deep);}
+  .btn-ghost{background:transparent;color:var(--navy);border:1px solid var(--line);}
+  .btn-danger{background:var(--clay);color:#fff;}
+  .btn:focus-visible{outline:2px solid var(--brass);outline-offset:2px;}
+  .spacer{flex:1;}
+
+  /* Charts */
+  .charts{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+  .chart-box{position:relative;height:260px;}
+  @media (max-width:820px){.charts{grid-template-columns:1fr;}}
+
+  /* Table */
+  .table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;max-height:520px;overflow-y:auto;}
+  table{border-collapse:collapse;width:100%;font-size:13px;}
+  thead th{
+    position:sticky;top:0;
+    background:var(--navy);
+    color:var(--cream);
+    text-align:left;
+    padding:10px 12px;
+    font-family:'Oswald',sans-serif;
+    font-weight:500;
+    font-size:12px;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  thead th:hover{background:var(--navy-deep);}
+  tbody td{padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap;}
+  tbody tr:hover{background:#f0ece0;}
+  .tag{
+    display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;
+  }
+  .tag-track{background:rgba(63,107,74,.13);color:var(--track);}
+  .tag-baseball{background:rgba(161,72,61,.13);color:var(--clay);}
+  .paid-yes{color:var(--track);font-weight:600;}
+  .paid-no{color:var(--clay);font-weight:600;}
+  .row-actions button{
+    border:none;background:none;cursor:pointer;color:var(--ink-soft);font-size:12px;text-decoration:underline;
+    padding:0;margin-right:8px;
+  }
+  .row-actions button:hover{color:var(--navy);}
+
+  /* Modal */
+  .modal-overlay{
+    display:none;position:fixed;inset:0;background:rgba(18,29,40,.55);
+    align-items:center;justify-content:center;z-index:50;padding:20px;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal{
+    background:var(--paper);border-radius:10px;padding:24px;width:100%;max-width:560px;
+    max-height:88vh;overflow-y:auto;
+  }
+  .modal h3{font-family:'Oswald',sans-serif;margin:0 0 16px;color:var(--navy);}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .form-grid .full{grid-column:1/-1;}
+  .form-grid label{display:block;font-size:11px;color:var(--ink-soft);text-transform:uppercase;margin-bottom:4px;}
+  .form-grid select, .form-grid input{width:100%;}
+  .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;}
+  .empty-note{color:var(--ink-soft);font-size:13px;padding:20px;text-align:center;}
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+    background:var(--navy);color:var(--cream);padding:10px 20px;border-radius:8px;
+    font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:100;
+  }
+  .toast.show{opacity:1;}
+  footer.note{margin-top:18px;font-size:12px;color:var(--ink-soft);text-align:center;}
+
+  /* Tabs */
+  .tabs{display:flex;gap:4px;margin-top:20px;border-bottom:1px solid var(--line);}
+  .tab-btn{
+    font-family:'Oswald',sans-serif;font-weight:500;font-size:13px;letter-spacing:.04em;text-transform:uppercase;
+    padding:10px 18px;border:none;background:none;cursor:pointer;color:var(--ink-soft);
+    border-bottom:3px solid transparent;margin-bottom:-1px;
+  }
+  .tab-btn:hover{color:var(--navy);}
+  .tab-btn.active{color:var(--navy);border-bottom-color:var(--brass);}
+  .tab-page{display:none;}
+  .tab-page.active{display:block;}
+  .stat-row{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:14px;}
+  .stat-chip{background:var(--cream);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-size:13px;}
+  .stat-chip b{font-family:'Roboto Mono',monospace;color:var(--navy);}
+
+  /* Multi-select combo */
+  .multiselect{position:relative;}
+  .multiselect-toggle{
+    width:100%;text-align:left;font-family:'Inter',sans-serif;font-size:13.5px;
+    padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);
+    cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:6px;
+  }
+  .multiselect-toggle .ph{color:var(--ink-soft);}
+  .multiselect-toggle:after{content:"▾";color:var(--ink-soft);font-size:11px;}
+  .multiselect-panel{
+    display:none;position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:20;
+    background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 18px rgba(18,29,40,.15);
+    max-height:220px;overflow-y:auto;padding:6px;
+  }
+  .multiselect-panel.open{display:block;}
+  .multiselect-option{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:5px;font-size:13px;cursor:pointer;}
+  .multiselect-option:hover{background:var(--cream);}
+  .multiselect-option input{margin:0;}
+  .hidden{display:none !important;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <span class="eyebrow">Doug Dixon &middot; Officiating Records</span>
+      <h1>Gig Ledger</h1>
+    </div>
+    <div class="scoreboard" id="scoreboard"></div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="gigs">Gigs</button>
+    <button class="tab-btn" data-tab="locations">Locations</button>
+    <button class="tab-btn" data-tab="expenses">Expenses</button>
+    <button class="tab-btn" data-tab="travel">Travel Log</button>
+  </nav>
+
+  <div class="tab-page active" id="tab-gigs">
+
+  <section class="panel">
+    <h2>Filters</h2>
+    <div class="filters">
+      <div class="field">
+        <label for="f-year">Year</label>
+        <select id="f-year"></select>
+      </div>
+      <div class="field">
+        <label for="f-relative-n">Last</label>
+        <div style="display:flex;gap:6px;" title="Combines with Year above — leave Year blank to use this on its own">
+          <input type="number" id="f-relative-n" min="1" style="width:64px;min-width:64px;" placeholder="e.g. 2">
+          <select id="f-relative-unit">
+            <option value="days">Days</option>
+            <option value="months">Months</option>
+            <option value="years">Years</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-sport">Sport</label>
+        <select id="f-sport">
+          <option value="">All sports</option>
+          <option value="Track">Track &amp; Field</option>
+          <option value="Baseball">Baseball</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-level">Level</label>
+        <select id="f-level"></select>
+      </div>
+      <div class="field">
+        <label for="f-paid">Payment</label>
+        <select id="f-paid">
+          <option value="">All</option>
+          <option value="paid">Paid</option>
+          <option value="unpaid">Outstanding</option>
+        </select>
+      </div>
+      <div class="field" style="flex:1;min-width:180px;">
+        <label for="f-search">Search event / location</label>
+        <input type="text" id="f-search" placeholder="e.g. SNHU, Riley Park...">
+      </div>
+      <button class="btn btn-brass" id="btn-add">+ Add gig</button>
+      <button class="btn btn-ghost" id="btn-pay-add">$ Record payment</button>
+      <div class="spacer"></div>
+      <button class="btn btn-ghost" id="btn-reset">Clear filters</button>
+      <button class="btn btn-ghost" id="btn-export">Export CSV</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Trends</h2>
+    <div class="charts">
+      <div class="chart-box"><canvas id="chart-events"></canvas></div>
+      <div class="chart-box"><canvas id="chart-pay"></canvas></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Gigs (<span id="row-count">0</span>)</h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th data-key="date">Date</th>
+            <th data-key="sport">Sport</th>
+            <th data-key="event">Event</th>
+            <th data-key="level">Level</th>
+            <th data-key="location">Location</th>
+            <th data-key="rolesStr">Role(s)</th>
+            <th data-key="paid">Paid</th>
+            <th data-key="amount">Amount</th>
+            <th data-key="mileage">Miles</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  </div><!-- /tab-gigs -->
+
+  <div class="tab-page" id="tab-locations">
+    <section class="panel">
+      <h2>Saved Locations</h2>
+      <div class="filters">
+        <div class="field">
+          <label for="loc-sport">Sport</label>
+          <select id="loc-sport">
+            <option value="Track">Track &amp; Field</option>
+            <option value="Baseball">Baseball</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="loc-year">Year (for visit counts)</label>
+          <select id="loc-year"></select>
+        </div>
+        <div class="spacer"></div>
+        <button class="btn btn-brass" id="btn-loc-add">+ Add location</button>
+      </div>
+    </section>
+    <section class="panel">
+      <h2>Visits by Location</h2>
+      <div class="chart-box" style="height:360px;"><canvas id="chart-loc-visits"></canvas></div>
+    </section>
+    <section class="panel">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Visits</th>
+              <th>Mileage</th>
+              <th>Tolls</th>
+              <th>Toll Amount</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="loc-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div><!-- /tab-locations -->
+
+  <div class="tab-page" id="tab-expenses">
+    <section class="panel">
+      <h2>Income &amp; Expenses by Year</h2>
+      <div class="filters">
+        <div class="field full" style="min-width:280px;">
+          <label>Years to show</label>
+          <div class="multiselect" id="yr-multiselect">
+            <button type="button" class="multiselect-toggle" id="yr-toggle"><span class="ph">Select years...</span></button>
+            <div class="multiselect-panel" id="yr-panel"></div>
+          </div>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead id="income-expense-thead"></thead>
+          <tbody id="income-expense-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="panel">
+      <h2>One-time Expenses</h2>
+      <div class="filters">
+        <div class="field">
+          <label for="exp-year">Year</label>
+          <select id="exp-year"></select>
+        </div>
+        <div class="field">
+          <label for="exp-category">Category</label>
+          <select id="exp-category"></select>
+        </div>
+        <button class="btn btn-ghost" id="btn-exp-reset">Clear filters</button>
+        <div class="spacer"></div>
+        <button class="btn btn-ghost" id="btn-exp-export">Export CSV</button>
+        <button class="btn btn-brass" id="btn-exp-add">+ Add expense</button>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="stat-row" id="exp-stats"></div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Description</th>
+              <th>Category</th>
+              <th>Amount</th>
+              <th>Seller</th>
+              <th>Event</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="exp-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Mileage Expense (computed)</h2>
+      <p style="font-size:12px;color:var(--ink-soft);margin:-6px 0 12px;">
+        Gigs are assumed round trip: 2 &times; mileage &times; the IRS standard mileage rate for that year,
+        plus 2 &times; tolls. Travel Log legs are counted once (they're already one-way point-to-point) at
+        the same year's rate, plus their tolls. Uses the Year filter above.
+      </p>
+      <div class="stat-row" id="mileage-stats"></div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Source</th>
+              <th>Description</th>
+              <th>Miles</th>
+              <th>Rate</th>
+              <th>Mileage $</th>
+              <th>Tolls $</th>
+              <th>Total $</th>
+            </tr>
+          </thead>
+          <tbody id="mileage-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div><!-- /tab-expenses -->
+
+  <div class="tab-page" id="tab-travel">
+    <section class="panel">
+      <h2>Multi-day Travel Log</h2>
+      <div class="filters">
+        <div class="field">
+          <label for="leg-year">Year</label>
+          <select id="leg-year"></select>
+        </div>
+        <div class="field" style="flex:1;min-width:180px;">
+          <label for="leg-search">Search event</label>
+          <input type="text" id="leg-search" placeholder="e.g. ACC Championships">
+        </div>
+        <button class="btn btn-ghost" id="btn-leg-reset">Clear filters</button>
+        <div class="spacer"></div>
+        <button class="btn btn-ghost" id="btn-leg-export">Export CSV</button>
+        <button class="btn btn-brass" id="btn-leg-add">+ Add leg</button>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="stat-row" id="leg-stats"></div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>From</th>
+              <th>To</th>
+              <th>Miles</th>
+              <th>Tolls</th>
+              <th>Event</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="leg-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div><!-- /tab-travel -->
+
+  <footer class="note">Data is stored in your local MySQL database via the server running on this computer.</footer>
+</div>
+
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <h3 id="modal-title">Add gig</h3>
+    <div class="form-grid">
+      <div><label>Sport</label>
+        <select id="m-sport">
+          <option value="Track">Track &amp; Field</option>
+          <option value="Baseball">Baseball</option>
+        </select>
+      </div>
+      <div><label>Date</label><input type="date" id="m-date"></div>
+      <div class="full"><label>Event</label><input type="text" id="m-event" placeholder="e.g. Souhegan High School or Bedford vs Laconia"></div>
+      <div><label>Level</label>
+        <select id="m-level"></select>
+      </div>
+      <div><label>Location</label>
+        <select id="m-location"></select>
+      </div>
+      <div class="full" id="m-roles-track-wrap"><label>Role(s)</label>
+        <div class="multiselect" id="m-roles-multiselect">
+          <button type="button" class="multiselect-toggle" id="m-roles-toggle"><span class="ph">Select role(s)...</span></button>
+          <div class="multiselect-panel" id="m-roles-panel"></div>
+        </div>
+      </div>
+      <div class="full" id="m-roles-baseball-wrap"><label>Role</label>
+        <select id="m-roles-baseball"></select>
+      </div>
+      <div><label>Amount ($) &mdash; estimate until paid</label><input type="number" step="0.01" id="m-amount"></div>
+      <div><label>Mileage</label><input type="number" step="0.1" id="m-mileage"></div>
+      <div><label>Paid?</label>
+        <select id="m-paid"><option value="true">Yes</option><option value="false">No</option></select>
+      </div>
+      <div><label>Innings (baseball)</label><input type="number" step="0.1" id="m-innings"></div>
+      <div><label>Tolls?</label>
+        <select id="m-tolls"><option value="false">No</option><option value="true">Yes</option></select>
+      </div>
+      <div><label>Toll amount ($)</label><input type="number" step="0.01" id="m-tollamount"></div>
+      <div class="full"><label>Notes</label><input type="text" id="m-notes"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="btn-delete" style="display:none;margin-right:auto;">Delete</button>
+      <button class="btn btn-ghost" id="btn-cancel">Cancel</button>
+      <button class="btn btn-primary" id="btn-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="pay-modal-overlay">
+  <div class="modal">
+    <h3>Record Payment</h3>
+    <div class="form-grid">
+      <div class="full"><label>Gig (unpaid only)</label>
+        <select id="pay-m-gig"></select>
+      </div>
+      <div><label>Payment amount ($)</label><input type="number" step="0.01" id="pay-m-amount"></div>
+      <div><label>Date paid</label><input type="date" id="pay-m-datepaid"></div>
+      <div><label>Check #</label><input type="text" id="pay-m-checkno" placeholder="e.g. 1040 or Arbiter"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="pay-btn-cancel">Cancel</button>
+      <button class="btn btn-primary" id="pay-btn-save">Save payment</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="export-modal-overlay">
+  <div class="modal" style="max-width:440px;">
+    <h3>Export CSV</h3>
+    <p style="font-size:13px;color:var(--ink-soft);margin-top:-6px;">Uses whatever filters are currently applied on the Gigs tab.</p>
+    <div class="modal-actions" style="justify-content:center;gap:12px;flex-wrap:wrap;">
+      <button class="btn btn-ghost" id="export-btn-resume">Resume<br><span style="font-weight:400;font-size:11px;">(Date, Event, Level, Roles)</span></button>
+      <button class="btn btn-primary" id="export-btn-everything">Everything<br><span style="font-weight:400;font-size:11px;">(all fields)</span></button>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="export-btn-cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="loc-modal-overlay">
+  <div class="modal">
+    <h3 id="loc-modal-title">Add location</h3>
+    <div class="form-grid">
+      <div><label>Sport</label>
+        <select id="loc-m-sport">
+          <option value="Track">Track &amp; Field</option>
+          <option value="Baseball">Baseball</option>
+        </select>
+      </div>
+      <div><label>Name</label><input type="text" id="loc-m-name" placeholder="e.g. Riley Park"></div>
+      <div><label>Mileage</label><input type="number" step="0.1" id="loc-m-mileage"></div>
+      <div><label>Tolls?</label>
+        <select id="loc-m-tolls"><option value="false">No</option><option value="true">Yes</option></select>
+      </div>
+      <div><label>Toll amount ($)</label><input type="number" step="0.01" id="loc-m-tollamount"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="loc-btn-delete" style="display:none;margin-right:auto;">Delete</button>
+      <button class="btn btn-ghost" id="loc-btn-cancel">Cancel</button>
+      <button class="btn btn-primary" id="loc-btn-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="exp-modal-overlay">
+  <div class="modal">
+    <h3 id="exp-modal-title">Add expense</h3>
+    <div class="form-grid">
+      <div><label>Date</label><input type="date" id="exp-m-date"></div>
+      <div><label>Amount ($)</label><input type="number" step="0.01" id="exp-m-amount"></div>
+      <div class="full"><label>Description</label><input type="text" id="exp-m-description" placeholder="e.g. USATF Shirts"></div>
+      <div><label>Category</label><input type="text" id="exp-m-category" placeholder="e.g. Gear, Dues, Travel, Food, Lodging" list="exp-category-list">
+        <datalist id="exp-category-list">
+          <option value="Gear"></option><option value="Dues"></option><option value="Travel"></option>
+          <option value="Food"></option><option value="Lodging"></option>
+        </datalist>
+      </div>
+      <div><label>Seller / Vendor</label><input type="text" id="exp-m-seller"></div>
+      <div class="full"><label>Related event</label><input type="text" id="exp-m-event"></div>
+      <div class="full"><label>Notes</label><input type="text" id="exp-m-notes"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="exp-btn-delete" style="display:none;margin-right:auto;">Delete</button>
+      <button class="btn btn-ghost" id="exp-btn-cancel">Cancel</button>
+      <button class="btn btn-primary" id="exp-btn-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="leg-modal-overlay">
+  <div class="modal">
+    <h3 id="leg-modal-title">Add travel leg</h3>
+    <div class="form-grid">
+      <div><label>Date</label><input type="date" id="leg-m-date"></div>
+      <div><label>Miles</label><input type="number" step="0.1" id="leg-m-miles"></div>
+      <div><label>From</label><input type="text" id="leg-m-from"></div>
+      <div><label>To</label><input type="text" id="leg-m-to"></div>
+      <div><label>Toll amount ($)</label><input type="number" step="0.01" id="leg-m-tollamount"></div>
+      <div><label>Related event</label><input type="text" id="leg-m-event"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="leg-btn-delete" style="display:none;margin-right:auto;">Delete</button>
+      <button class="btn btn-ghost" id="leg-btn-cancel">Cancel</button>
+      <button class="btn btn-primary" id="leg-btn-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+
+let gigs = [];
+let locations = [];
+let expenses = [];
+let travelLegs = [];
+let editingId = null;
+let editingLocId = null;
+let editingExpId = null;
+let editingLegId = null;
+let sortKey = 'date';
+let sortDir = -1;
+let chartEvents, chartPay, chartLocVisits;
+const trackColor = '#3f6b4a';
+const baseballColor = '#a1483d';
+
+// Update these lists when you need a new level or role option.
+const LEVELS_BY_SPORT = {
+  Track: ['NCAA', 'NHIAA/NFHS', 'USATF', 'WAF'],
+  Baseball: [
+    'U - 8', 'U - 9', 'U - 10', 'U - 11', 'U - 12', 'U - 13', 'U - 14',
+    'Little League Major', 'Cal Ripken', 'Cal Ripken - Minors', 'Cal Ripken - Majors',
+    'Babe Ruth', 'Pony', 'Colt', 'Palomino', 'Thoroughbred',
+    'Middle School', 'Freshman', 'HS - JV', 'HS - Varsity', 'JV', 'Varsity',
+    'Legion - Junior', 'Legion - Prep', 'Legion - Senior',
+    'Adult', 'Adult - Over 50'
+  ]
+};
+
+const ROLES_BY_SPORT = {
+  Track: [
+    'Starter', 'Clerk', 'Finish Line', 'Chute', 'EDM',
+    'Shot Put', 'Discus', 'Hammer', 'Javelin', 'Weight', 'Weights and Measure',
+    'Ultra Weight (98 Lbs)', 'Ultra Weight (200 Lbs)',
+    'High Jump', 'Long Jump', 'Triple Jump', 'Pole Vault', 'Implements',
+    'Umpire', 'Umpire Turn 3', 'Tetradecathalon'
+  ],
+  Baseball: ['Plate', 'Field', '1st', '2nd', '3rd', 'LF', 'RF']
+};
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+async function fetchJSON(url){
+  const res = await fetch(url);
+  if(!res.ok) throw new Error('API error ' + res.status);
+  return res.json();
+}
+
+async function loadData(){
+  try{
+    [gigs, locations, expenses, travelLegs] = await Promise.all([
+      fetchJSON('/api/gigs'),
+      fetchJSON('/api/locations'),
+      fetchJSON('/api/expenses'),
+      fetchJSON('/api/travel-legs')
+    ]);
+  }catch(e){
+    toast('Could not load data from server — is server.py running?');
+    gigs = []; locations = []; expenses = []; travelLegs = [];
+  }
+  render();
+  renderLocations();
+  renderExpenses();
+  renderTravelLegs();
+}
+
+
+function uniqueSorted(arr){
+  return [...new Set(arr.filter(Boolean))].sort();
+}
+
+function populateFilterOptions(){
+  const years = uniqueSorted(gigs.map(g => g.date ? g.date.slice(0,4) : null)).sort((a,b)=>b-a);
+  const yearSel = document.getElementById('f-year');
+  const prevYear = yearSel.value;
+  yearSel.innerHTML = '<option value="">All years</option>' + years.map(y=>`<option value="${y}">${y}</option>`).join('');
+  if(years.includes(prevYear)) yearSel.value = prevYear;
+
+  const sport = document.getElementById('f-sport').value;
+  const levelSel = document.getElementById('f-level');
+  const prevLevel = levelSel.value;
+  const levelSource = sport ? gigs.filter(g=>g.sport===sport) : gigs;
+  const levels = uniqueSorted(levelSource.map(g=>g.level));
+  levelSel.innerHTML = '<option value="">All levels</option>' + levels.map(l=>`<option value="${l}">${l}</option>`).join('');
+  if(levels.includes(prevLevel)) levelSel.value = prevLevel;
+}
+
+function getRelativeCutoff(){
+  const n = parseInt(document.getElementById('f-relative-n').value);
+  const unit = document.getElementById('f-relative-unit').value;
+  if(!n || n <= 0) return null;
+  const d = new Date();
+  if(unit==='days') d.setDate(d.getDate() - n);
+  else if(unit==='months') d.setMonth(d.getMonth() - n);
+  else if(unit==='years') d.setFullYear(d.getFullYear() - n);
+  return d.toISOString().slice(0,10);
+}
+
+function getFiltered(){
+  const year = document.getElementById('f-year').value;
+  const sport = document.getElementById('f-sport').value;
+  const level = document.getElementById('f-level').value;
+  const paid = document.getElementById('f-paid').value;
+  const search = document.getElementById('f-search').value.trim().toLowerCase();
+  const cutoff = getRelativeCutoff();
+
+  return gigs.filter(g=>{
+    if(year && (!g.date || g.date.slice(0,4)!==year)) return false;
+    if(cutoff && (!g.date || g.date < cutoff)) return false;
+    if(sport && g.sport!==sport) return false;
+    if(level && g.level!==level) return false;
+    if(paid==='paid' && !g.paid) return false;
+    if(paid==='unpaid' && g.paid) return false;
+    if(search){
+      const hay = `${g.event||''} ${g.location||''}`.toLowerCase();
+      if(!hay.includes(search)) return false;
+    }
+    return true;
+  });
+}
+
+function fmtMoney(n){
+  return '$' + (n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+function renderScoreboard(filtered){
+  const totalEvents = filtered.length;
+  const totalPaid = filtered.filter(g=>g.paid).reduce((s,g)=>s+(g.amount||0),0);
+  const totalDue = filtered.filter(g=>!g.paid).reduce((s,g)=>s+(g.amount||0),0);
+  const totalMiles = filtered.reduce((s,g)=>s+(g.mileage||0),0);
+  const cells = [
+    ['EVENTS', totalEvents],
+    ['PAID', fmtMoney(totalPaid)],
+    ['OUTSTANDING', fmtMoney(totalDue)],
+    ['MILES', Math.round(totalMiles).toLocaleString()]
+  ];
+  document.getElementById('scoreboard').innerHTML = cells.map(([label,val])=>
+    `<div class="score-cell"><div class="score-val">${val}</div><div class="score-label">${label}</div></div>`
+  ).join('');
+}
+
+function renderCharts(filtered){
+  const byYearSport = {};
+  filtered.forEach(g=>{
+    const y = g.date ? g.date.slice(0,4) : 'Unknown';
+    byYearSport[y] = byYearSport[y] || {Track:{count:0,pay:0}, Baseball:{count:0,pay:0}};
+    byYearSport[y][g.sport].count += 1;
+    byYearSport[y][g.sport].pay += (g.amount||0);
+  });
+  const years = Object.keys(byYearSport).sort();
+
+  if(chartEvents) chartEvents.destroy();
+  if(chartPay) chartPay.destroy();
+
+  chartEvents = new Chart(document.getElementById('chart-events'), {
+    type:'bar',
+    data:{
+      labels: years,
+      datasets:[
+        {label:'Track & Field', data: years.map(y=>byYearSport[y].Track.count), backgroundColor: trackColor},
+        {label:'Baseball', data: years.map(y=>byYearSport[y].Baseball.count), backgroundColor: baseballColor}
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ title:{display:true, text:'Events per year', font:{family:'Oswald',size:13}}, legend:{position:'bottom', labels:{boxWidth:12,font:{size:11}}}},
+      scales:{ x:{stacked:true, grid:{display:false}}, y:{stacked:true, beginAtZero:true, grid:{color:'#eee5cf'}} }
+    }
+  });
+
+  chartPay = new Chart(document.getElementById('chart-pay'), {
+    type:'bar',
+    data:{
+      labels: years,
+      datasets:[
+        {label:'Track & Field', data: years.map(y=>byYearSport[y].Track.pay.toFixed(2)), backgroundColor: trackColor},
+        {label:'Baseball', data: years.map(y=>byYearSport[y].Baseball.pay.toFixed(2)), backgroundColor: baseballColor}
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ title:{display:true, text:'Money earned per year', font:{family:'Oswald',size:13}}, legend:{position:'bottom', labels:{boxWidth:12,font:{size:11}}},
+        tooltip:{callbacks:{label:(ctx)=>`${ctx.dataset.label}: $${Number(ctx.raw).toLocaleString()}`}}
+      },
+      scales:{ x:{stacked:true, grid:{display:false}}, y:{stacked:true, beginAtZero:true, grid:{color:'#eee5cf'}, ticks:{callback:(v)=>'$'+v}} }
+    }
+  });
+}
+
+function renderTable(filtered){
+  const rows = filtered.map(g=>({...g, rolesStr:(g.roles||[]).join(', ')}));
+  rows.sort((a,b)=>{
+    let av = a[sortKey], bv = b[sortKey];
+    if(sortKey==='amount' || sortKey==='mileage'){ av = av||0; bv = bv||0; return (av-bv)*sortDir; }
+    if(sortKey==='paid'){ return ((a.paid===b.paid)?0:(a.paid? -1:1))*sortDir; }
+    av = (av||'').toString(); bv=(bv||'').toString();
+    return av.localeCompare(bv)*sortDir;
+  });
+
+  document.getElementById('row-count').textContent = rows.length;
+  const tbody = document.getElementById('tbody');
+  if(rows.length===0){
+    tbody.innerHTML = `<tr><td colspan="10" class="empty-note">No gigs match these filters.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map(g=>`
+    <tr>
+      <td>${g.date||''}</td>
+      <td><span class="tag ${g.sport==='Track'?'tag-track':'tag-baseball'}">${g.sport==='Track'?'Track':'Baseball'}</span></td>
+      <td>${g.event||''}</td>
+      <td>${g.level||''}</td>
+      <td>${g.location||''}</td>
+      <td>${g.rolesStr||''}</td>
+      <td class="${g.paid?'paid-yes':'paid-no'}">${g.paid?'Yes':'No'}</td>
+      <td>${fmtMoney(g.amount)}</td>
+      <td>${g.mileage||0}</td>
+      <td class="row-actions"><button data-edit="${g.id}">Edit</button></td>
+    </tr>
+  `).join('');
+
+  tbody.querySelectorAll('[data-edit]').forEach(btn=>{
+    btn.addEventListener('click', ()=>openModal(btn.getAttribute('data-edit')));
+  });
+}
+
+function render(){
+  populateFilterOptions();
+  // re-apply previous selection if still valid
+  const filtered = getFiltered();
+  renderScoreboard(filtered);
+  renderCharts(filtered);
+  renderTable(filtered);
+}
+
+function populateLocSelect(sport, currentLocationName){
+  const sel = document.getElementById('m-location');
+  const matches = locations.filter(l=>l.sport===sport).sort((a,b)=>a.name.localeCompare(b.name));
+  const isKnown = matches.some(l=>l.name===currentLocationName);
+  let options = '<option value="">-- Select location --</option>';
+  if(currentLocationName && !isKnown){
+    options += `<option value="${currentLocationName}">${currentLocationName} (not in saved list)</option>`;
+  }
+  options += matches.map(l=>`<option value="${l.name}">${l.name}</option>`).join('');
+  sel.innerHTML = options;
+  sel.value = currentLocationName || '';
+}
+
+function populateLevelSelect(sport, currentLevel){
+  const sel = document.getElementById('m-level');
+  const options = (LEVELS_BY_SPORT[sport] || []).slice();
+  const isKnown = options.includes(currentLevel);
+  let html = '<option value="">-- Select level --</option>';
+  if(currentLevel && !isKnown){
+    html += `<option value="${currentLevel}">${currentLevel} (not in list)</option>`;
+  }
+  html += options.map(l=>`<option value="${l}">${l}</option>`).join('');
+  sel.innerHTML = html;
+  sel.value = currentLevel || '';
+}
+
+let currentRoleSelection = [];
+
+function updateRolesToggleLabel(){
+  const btn = document.getElementById('m-roles-toggle');
+  if(currentRoleSelection.length===0){
+    btn.innerHTML = '<span class="ph">Select role(s)...</span>';
+  } else {
+    btn.innerHTML = `<span>${currentRoleSelection.join(', ')}</span>`;
+  }
+}
+
+function populateRolesMultiselect(sport, currentRoles){
+  const panel = document.getElementById('m-roles-panel');
+  const options = (ROLES_BY_SPORT[sport] || []).slice();
+  (currentRoles||[]).forEach(r=>{ if(!options.includes(r)) options.push(r); });
+  currentRoleSelection = (currentRoles||[]).slice();
+  panel.innerHTML = options.map(r=>`
+    <label class="multiselect-option">
+      <input type="checkbox" value="${r}" ${currentRoleSelection.includes(r)?'checked':''}>
+      <span>${r}</span>
+    </label>
+  `).join('');
+  panel.querySelectorAll('input[type=checkbox]').forEach(cb=>{
+    cb.addEventListener('change', ()=>{
+      if(cb.checked){ if(!currentRoleSelection.includes(cb.value)) currentRoleSelection.push(cb.value); }
+      else { currentRoleSelection = currentRoleSelection.filter(r=>r!==cb.value); }
+      updateRolesToggleLabel();
+    });
+  });
+  updateRolesToggleLabel();
+}
+
+function populateRolesSingleSelect(sport, currentRoles){
+  const sel = document.getElementById('m-roles-baseball');
+  const options = (ROLES_BY_SPORT[sport] || []).slice();
+  const current = (currentRoles||[])[0] || '';
+  if(current && !options.includes(current)) options.push(current);
+  sel.innerHTML = '<option value="">-- Select role --</option>' + options.map(r=>`<option value="${r}">${r}</option>`).join('');
+  sel.value = current;
+}
+
+function updateRolesUIForSport(sport, currentRoles){
+  if(sport === 'Baseball'){
+    document.getElementById('m-roles-track-wrap').classList.add('hidden');
+    document.getElementById('m-roles-baseball-wrap').classList.remove('hidden');
+    populateRolesSingleSelect(sport, currentRoles);
+  } else {
+    document.getElementById('m-roles-baseball-wrap').classList.add('hidden');
+    document.getElementById('m-roles-track-wrap').classList.remove('hidden');
+    populateRolesMultiselect(sport, currentRoles);
+  }
+}
+
+document.getElementById('m-roles-toggle').addEventListener('click', (e)=>{
+  e.stopPropagation();
+  document.getElementById('m-roles-panel').classList.toggle('open');
+});
+document.addEventListener('click', (e)=>{
+  const ms = document.getElementById('m-roles-multiselect');
+  if(!ms.contains(e.target)) document.getElementById('m-roles-panel').classList.remove('open');
+});
+
+let editingGig = null;
+
+function openModal(id){
+  editingId = id || null;
+  const g = id ? gigs.find(x=>x.id===id) : null;
+  editingGig = g || null;
+  document.getElementById('modal-title').textContent = g ? 'Edit gig' : 'Add gig';
+  document.getElementById('m-sport').value = g ? g.sport : 'Track';
+  populateLocSelect(document.getElementById('m-sport').value, g ? g.location : '');
+  populateLevelSelect(document.getElementById('m-sport').value, g ? g.level : '');
+  updateRolesUIForSport(document.getElementById('m-sport').value, g ? g.roles : []);
+  document.getElementById('m-date').value = g ? (g.date||'') : '';
+  document.getElementById('m-event').value = g ? (g.event||'') : '';
+  document.getElementById('m-amount').value = g ? (g.amount||0) : '';
+  document.getElementById('m-mileage').value = g ? (g.mileage||0) : '';
+  document.getElementById('m-paid').value = g ? String(!!g.paid) : 'false';
+  document.getElementById('m-innings').value = g && g.innings!=null ? g.innings : '';
+  document.getElementById('m-tolls').value = g ? String(!!g.tolls) : 'false';
+  document.getElementById('m-tollamount').value = g ? (g.tollAmount||0) : '';
+  document.getElementById('m-notes').value = g ? (g.notes||'') : '';
+  document.getElementById('btn-delete').style.display = g ? 'inline-block' : 'none';
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+document.getElementById('m-sport').addEventListener('change', ()=>{
+  const sport = document.getElementById('m-sport').value;
+  populateLocSelect(sport, '');
+  populateLevelSelect(sport, '');
+  updateRolesUIForSport(sport, []);
+});
+
+document.getElementById('m-location').addEventListener('change', ()=>{
+  const sport = document.getElementById('m-sport').value;
+  const name = document.getElementById('m-location').value;
+  const loc = locations.find(l=>l.sport===sport && l.name===name);
+  if(!loc) return;
+  document.getElementById('m-mileage').value = loc.mileage||0;
+  document.getElementById('m-tolls').value = String(!!loc.tolls);
+  document.getElementById('m-tollamount').value = loc.tollAmount||0;
+});
+
+function closeModal(){
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.getElementById('m-roles-panel').classList.remove('open');
+  editingId = null;
+  editingGig = null;
+}
+
+async function saveModal(){
+  const sport = document.getElementById('m-sport').value;
+  const roles = sport === 'Baseball'
+    ? (document.getElementById('m-roles-baseball').value ? [document.getElementById('m-roles-baseball').value] : [])
+    : currentRoleSelection.slice();
+  const payload = {
+    sport: sport,
+    date: document.getElementById('m-date').value || null,
+    event: document.getElementById('m-event').value.trim(),
+    level: document.getElementById('m-level').value || null,
+    location: document.getElementById('m-location').value || null,
+    roles: roles,
+    amount: parseFloat(document.getElementById('m-amount').value) || 0,
+    mileage: parseFloat(document.getElementById('m-mileage').value) || 0,
+    paid: document.getElementById('m-paid').value === 'true',
+    // Date paid / check # are only set through the "Record payment" flow now;
+    // preserve whatever was already recorded so editing other fields doesn't wipe them.
+    datePaid: editingGig ? (editingGig.datePaid || null) : null,
+    checkNo: editingGig ? (editingGig.checkNo || null) : null,
+    innings: document.getElementById('m-innings').value === '' ? null : parseFloat(document.getElementById('m-innings').value),
+    tolls: document.getElementById('m-tolls').value === 'true',
+    tollAmount: parseFloat(document.getElementById('m-tollamount').value) || 0,
+    notes: document.getElementById('m-notes').value.trim() || null
+  };
+  if(!payload.event){ toast('Event name is required'); return; }
+
+
+  try{
+    if(editingId){
+      const res = await fetch('/api/gigs/' + encodeURIComponent(editingId), {
+        method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)
+      });
+      if(!res.ok) throw new Error('save failed');
+      const updated = await res.json();
+      const idx = gigs.findIndex(x=>x.id===editingId);
+      gigs[idx] = updated;
+    } else {
+      const res = await fetch('/api/gigs', {
+        method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)
+      });
+      if(!res.ok) throw new Error('save failed');
+      const created = await res.json();
+      gigs.push(created);
+    }
+    closeModal();
+    render();
+    toast('Saved');
+  }catch(e){
+    toast('Save failed — check the server is running');
+  }
+}
+
+async function deleteGig(){
+  if(!editingId) return;
+  try{
+    const res = await fetch('/api/gigs/' + encodeURIComponent(editingId), { method:'DELETE' });
+    if(!res.ok) throw new Error('delete failed');
+    gigs = gigs.filter(x=>x.id!==editingId);
+    closeModal();
+    render();
+    toast('Deleted');
+  }catch(e){
+    toast('Delete failed — check the server is running');
+  }
+}
+
+function exportCSV(){
+  const filtered = getFiltered();
+  const headers = ['Date','Sport','Event','Level','Location','Roles','Paid','Amount','Mileage','Tolls','TollAmount','CheckNo','DatePaid','Innings','Notes'];
+  const lines = [headers.join(',')];
+  filtered.forEach(g=>{
+    const row = [g.date, g.sport, g.event, g.level, g.location, (g.roles||[]).join(' | '), g.paid?'Yes':'No', g.amount, g.mileage, g.tolls?'Yes':'No', g.tollAmount, g.checkNo, g.datePaid, g.innings, g.notes]
+      .map(v=>`"${(v===null||v===undefined?'':v).toString().replace(/"/g,'""')}"`);
+    lines.push(row.join(','));
+  });
+  const blob = new Blob([lines.join('\n')], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'gig_ledger_export.csv';
+  a.click();
+}
+
+function exportResumeCSV(){
+  const filtered = getFiltered();
+  const headers = ['Date','Event','Level','Roles'];
+  const lines = [headers.join(',')];
+  filtered.forEach(g=>{
+    const row = [g.date, g.event, g.level, (g.roles||[]).join(' | ')]
+      .map(v=>`"${(v===null||v===undefined?'':v).toString().replace(/"/g,'""')}"`);
+    lines.push(row.join(','));
+  });
+  const blob = new Blob([lines.join('\n')], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'gig_resume_export.csv';
+  a.click();
+}
+
+function openExportModal(){
+  document.getElementById('export-modal-overlay').classList.add('open');
+}
+function closeExportModal(){
+  document.getElementById('export-modal-overlay').classList.remove('open');
+}
+
+document.getElementById('f-year').addEventListener('change', render);
+document.getElementById('f-relative-n').addEventListener('input', render);
+document.getElementById('f-relative-unit').addEventListener('change', render);
+document.getElementById('f-sport').addEventListener('change', render);
+document.getElementById('f-level').addEventListener('change', render);
+document.getElementById('f-paid').addEventListener('change', render);
+document.getElementById('f-search').addEventListener('input', render);
+document.getElementById('btn-reset').addEventListener('click', ()=>{
+  document.getElementById('f-year').value='';
+  document.getElementById('f-relative-n').value='';
+  document.getElementById('f-relative-unit').value='months';
+  document.getElementById('f-sport').value='';
+  document.getElementById('f-level').value='';
+  document.getElementById('f-paid').value='';
+  document.getElementById('f-search').value='';
+  render();
+});
+document.getElementById('btn-add').addEventListener('click', ()=>openModal(null));
+document.getElementById('btn-cancel').addEventListener('click', closeModal);
+document.getElementById('btn-save').addEventListener('click', saveModal);
+document.getElementById('btn-delete').addEventListener('click', deleteGig);
+document.getElementById('btn-export').addEventListener('click', openExportModal);
+document.getElementById('export-btn-resume').addEventListener('click', ()=>{ exportResumeCSV(); closeExportModal(); });
+document.getElementById('export-btn-everything').addEventListener('click', ()=>{ exportCSV(); closeExportModal(); });
+document.getElementById('export-btn-cancel').addEventListener('click', closeExportModal);
+document.getElementById('export-modal-overlay').addEventListener('click', (e)=>{ if(e.target.id==='export-modal-overlay') closeExportModal(); });
+document.getElementById('modal-overlay').addEventListener('click', (e)=>{ if(e.target.id==='modal-overlay') closeModal(); });
+
+/* ---------- Record Payment ---------- */
+function fillPayAmountFromSelectedGig(){
+  const id = document.getElementById('pay-m-gig').value;
+  const g = gigs.find(x=>x.id===id);
+  document.getElementById('pay-m-amount').value = g ? (g.amount||0) : '';
+}
+
+function openPayModal(){
+  const unpaid = gigs.filter(g=>!g.paid).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  if(unpaid.length===0){
+    toast('No unpaid gigs to record a payment for');
+    return;
+  }
+  const sel = document.getElementById('pay-m-gig');
+  sel.innerHTML = unpaid.map(g=>
+    `<option value="${g.id}">${g.date||'(no date)'} — ${g.event||''} (${g.sport}${g.level?', '+g.level:''}) — Est. ${fmtMoney(g.amount)}</option>`
+  ).join('');
+  sel.value = unpaid[0].id;
+  fillPayAmountFromSelectedGig();
+  document.getElementById('pay-m-datepaid').value = '';
+  document.getElementById('pay-m-checkno').value = '';
+  document.getElementById('pay-modal-overlay').classList.add('open');
+}
+
+function closePayModal(){
+  document.getElementById('pay-modal-overlay').classList.remove('open');
+}
+
+async function savePayModal(){
+  const id = document.getElementById('pay-m-gig').value;
+  const g = gigs.find(x=>x.id===id);
+  if(!g){ toast('Select a gig'); return; }
+  const amount = parseFloat(document.getElementById('pay-m-amount').value);
+  if(isNaN(amount)){ toast('Enter a payment amount'); return; }
+  const payload = {
+    ...g,
+    amount: amount,
+    paid: true,
+    datePaid: document.getElementById('pay-m-datepaid').value || null,
+    checkNo: document.getElementById('pay-m-checkno').value.trim() || null
+  };
+  try{
+    const res = await fetch('/api/gigs/' + encodeURIComponent(id), {
+      method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)
+    });
+    if(!res.ok) throw new Error('save failed');
+    const updated = await res.json();
+    const idx = gigs.findIndex(x=>x.id===id);
+    gigs[idx] = updated;
+    closePayModal();
+    render();
+    toast('Payment recorded');
+  }catch(e){
+    toast('Save failed — check the server is running');
+  }
+}
+
+document.getElementById('btn-pay-add').addEventListener('click', openPayModal);
+document.getElementById('pay-m-gig').addEventListener('change', fillPayAmountFromSelectedGig);
+document.getElementById('pay-btn-cancel').addEventListener('click', closePayModal);
+document.getElementById('pay-btn-save').addEventListener('click', savePayModal);
+document.getElementById('pay-modal-overlay').addEventListener('click', (e)=>{ if(e.target.id==='pay-modal-overlay') closePayModal(); });
+
+document.querySelectorAll('thead th[data-key]').forEach(th=>{
+  th.addEventListener('click', ()=>{
+    const key = th.getAttribute('data-key');
+    if(sortKey===key){ sortDir *= -1; } else { sortKey = key; sortDir = 1; }
+    render();
+  });
+});
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-page').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    const tab = btn.getAttribute('data-tab');
+    document.getElementById('tab-'+tab).classList.add('active');
+    if(tab==='locations') renderLocations();
+    if(tab==='expenses') renderExpenses();
+    if(tab==='travel') renderTravelLegs();
+  });
+});
+
+/* ---------- Locations ---------- */
+function populateLocYearOptions(){
+  const years = uniqueSorted(gigs.map(g => g.date ? g.date.slice(0,4) : null)).sort((a,b)=>b-a);
+  const yearSel = document.getElementById('loc-year');
+  const prevYear = yearSel.value;
+  yearSel.innerHTML = '<option value="">All years</option>' + years.map(y=>`<option value="${y}">${y}</option>`).join('');
+  if(years.includes(prevYear)) yearSel.value = prevYear;
+}
+
+function getLocationVisitCounts(sport, year){
+  const counts = {};
+  gigs.forEach(g=>{
+    if(g.sport!==sport) return;
+    if(year && (!g.date || g.date.slice(0,4)!==year)) return;
+    const loc = g.location || '(blank)';
+    counts[loc] = (counts[loc]||0) + 1;
+  });
+  return counts;
+}
+
+function renderLocVisitsChart(sport, year, counts){
+  const entries = Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,15);
+  const labels = entries.map(e=>e[0]);
+  const data = entries.map(e=>e[1]);
+  if(chartLocVisits) chartLocVisits.destroy();
+  chartLocVisits = new Chart(document.getElementById('chart-loc-visits'), {
+    type:'bar',
+    data:{ labels, datasets:[{label:'Visits', data, backgroundColor: sport==='Track'?trackColor:baseballColor}] },
+    options:{
+      indexAxis:'y', responsive:true, maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        title:{display:true, text:`Top locations by visits${year?' — '+year:' — all years'}${entries.length===15?' (top 15)':''}`, font:{family:'Oswald',size:13}}
+      },
+      scales:{ x:{beginAtZero:true, grid:{color:'#eee5cf'}}, y:{grid:{display:false}} }
+    }
+  });
+}
+
+function renderLocations(){
+  populateLocYearOptions();
+  const sport = document.getElementById('loc-sport').value;
+  const year = document.getElementById('loc-year').value;
+  const counts = getLocationVisitCounts(sport, year);
+  renderLocVisitsChart(sport, year, counts);
+
+  const rows = locations.filter(l=>l.sport===sport)
+    .map(l=>({...l, visits: counts[l.name]||0}))
+    .sort((a,b)=> b.visits - a.visits || a.name.localeCompare(b.name));
+  const tbody = document.getElementById('loc-tbody');
+  if(rows.length===0){
+    tbody.innerHTML = `<tr><td colspan="6" class="empty-note">No saved locations for ${sport} yet.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map(l=>`
+    <tr>
+      <td>${l.name}</td>
+      <td>${l.visits}</td>
+      <td>${l.mileage||0}</td>
+      <td class="${l.tolls?'paid-yes':'paid-no'}">${l.tolls?'Yes':'No'}</td>
+      <td>${fmtMoney(l.tollAmount)}</td>
+      <td class="row-actions"><button data-loc-edit="${l.id}">Edit</button></td>
+    </tr>
+  `).join('');
+  tbody.querySelectorAll('[data-loc-edit]').forEach(btn=>{
+    btn.addEventListener('click', ()=>openLocModal(btn.getAttribute('data-loc-edit')));
+  });
+}
+
+function openLocModal(id){
+  editingLocId = id || null;
+  const l = id ? locations.find(x=>String(x.id)===String(id)) : null;
+  document.getElementById('loc-modal-title').textContent = l ? 'Edit location' : 'Add location';
+  document.getElementById('loc-m-sport').value = l ? l.sport : document.getElementById('loc-sport').value;
+  document.getElementById('loc-m-name').value = l ? l.name : '';
+  document.getElementById('loc-m-mileage').value = l ? (l.mileage||0) : '';
+  document.getElementById('loc-m-tolls').value = l ? String(!!l.tolls) : 'false';
+  document.getElementById('loc-m-tollamount').value = l ? (l.tollAmount||0) : '';
+  document.getElementById('loc-btn-delete').style.display = l ? 'inline-block' : 'none';
+  document.getElementById('loc-modal-overlay').classList.add('open');
+}
+
+function closeLocModal(){
+  document.getElementById('loc-modal-overlay').classList.remove('open');
+  editingLocId = null;
+}
+
+async function saveLocModal(){
+  const payload = {
+    sport: document.getElementById('loc-m-sport').value,
+    name: document.getElementById('loc-m-name').value.trim(),
+    mileage: parseFloat(document.getElementById('loc-m-mileage').value) || 0,
+    tolls: document.getElementById('loc-m-tolls').value === 'true',
+    tollAmount: parseFloat(document.getElementById('loc-m-tollamount').value) || 0
+  };
+  if(!payload.name){ toast('Location name is required'); return; }
+  try{
+    if(editingLocId){
+      const res = await fetch('/api/locations/' + encodeURIComponent(editingLocId), {
+        method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)
+      });
+      if(!res.ok) throw new Error('save failed');
+      const updated = await res.json();
+      const idx = locations.findIndex(x=>String(x.id)===String(editingLocId));
+      locations[idx] = updated;
+    } else {
+      const res = await fetch('/api/locations', {
+        method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)
+      });
+      if(!res.ok) throw new Error('save failed');
+      const created = await res.json();
+      locations.push(created);
+    }
+    closeLocModal();
+    renderLocations();
+    toast('Saved');
+  }catch(e){
+    toast('Save failed — check the server is running');
+  }
+}
+
+async function deleteLoc(){
+  if(!editingLocId) return;
+  try{
+    const res = await fetch('/api/locations/' + encodeURIComponent(editingLocId), { method:'DELETE' });
+    if(!res.ok) throw new Error('delete failed');
+    locations = locations.filter(x=>String(x.id)!==String(editingLocId));
+    closeLocModal();
+    renderLocations();
+    toast('Deleted');
+  }catch(e){
+    toast('Delete failed — check the server is running');
+  }
+}
+
+document.getElementById('loc-sport').addEventListener('change', renderLocations);
+document.getElementById('loc-year').addEventListener('change', renderLocations);
+document.getElementById('btn-loc-add').addEventListener('click', ()=>openLocModal(null));
+document.getElementById('loc-btn-cancel').addEventListener('click', closeLocModal);
+document.getElementById('loc-btn-save').addEventListener('click', saveLocModal);
+document.getElementById('loc-btn-delete').addEventListener('click', deleteLoc);
+document.getElementById('loc-modal-overlay').addEventListener('click', (e)=>{ if(e.target.id==='loc-modal-overlay') closeLocModal(); });
+
+/* ---------- Expenses ---------- */
+
+// IRS standard business mileage rate by year. Update this each December when
+// the IRS announces next year's rate (search "IRS standard mileage rate <year>").
+const MILEAGE_RATES = {
+  2022: null, // handled specially below: split mid-year
+  2023: 0.655,
+  2024: 0.67,
+  2025: 0.70,
+  2026: 0.725
+};
+function getMileageRate(dateStr){
+  if(!dateStr) return MILEAGE_RATES[2026];
+  const year = parseInt(dateStr.slice(0,4));
+  if(year === 2022) return dateStr <= '2022-06-30' ? 0.585 : 0.625;
+  if(MILEAGE_RATES[year] !== undefined && MILEAGE_RATES[year] !== null) return MILEAGE_RATES[year];
+  if(year < 2022) return 0.585;
+  return MILEAGE_RATES[2026]; // fallback to latest known rate until this table is updated
+}
+
+function getGigMileageExpenses(year){
+  return gigs
+    .filter(g => !year || (g.date && g.date.slice(0,4)===year))
+    .map(g=>{
+      const rate = getMileageRate(g.date);
+      const miles = 2 * (g.mileage||0);
+      const mileageCost = miles * rate;
+      const tollCost = 2 * (g.tollAmount||0);
+      return { date: g.date, source: 'Gig', label: g.event || '(no event)', miles, rate, mileageCost, tollCost, total: mileageCost + tollCost };
+    })
+    .filter(r => r.total > 0.004);
+}
+
+function getLegMileageExpenses(year){
+  return travelLegs
+    .filter(g => !year || String(g.year)===year)
+    .map(g=>{
+      const rate = getMileageRate(g.date);
+      const miles = g.miles||0;
+      const mileageCost = miles * rate;
+      const tollCost = g.tollAmount||0;
+      return { date: g.date, source: 'Travel leg', label: `${g.from||''} → ${g.to||''}`, miles, rate, mileageCost, tollCost, total: mileageCost + tollCost };
+    })
+    .filter(r => r.total > 0.004);
+}
+
+function renderMileageExpenses(year){
+  const gigRows = getGigMileageExpenses(year);
+  const legRows = getLegMileageExpenses(year);
+  const rows = gigRows.concat(legRows).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const gigTotal = gigRows.reduce((s,r)=>s+r.total,0);
+  const legTotal = legRows.reduce((s,r)=>s+r.total,0);
+
+  document.getElementById('mileage-stats').innerHTML = `
+    <div class="stat-chip">Gig mileage: <b>${fmtMoney(gigTotal)}</b></div>
+    <div class="stat-chip">Travel log mileage: <b>${fmtMoney(legTotal)}</b></div>
+    <div class="stat-chip">Combined mileage total: <b>${fmtMoney(gigTotal+legTotal)}</b></div>
+  `;
+  const tbody = document.getElementById('mileage-tbody');
+  if(rows.length===0){
+    tbody.innerHTML = `<tr><td colspan="8" class="empty-note">No mileage to show for these filters.</td></tr>`;
+    return gigTotal + legTotal;
+  }
+  tbody.innerHTML = rows.map(r=>`
+    <tr>
+      <td>${r.date||''}</td>
+      <td>${r.source}</td>
+      <td>${r.label}</td>
+      <td>${r.miles.toFixed(1)}</td>
+      <td>${(r.rate*100).toFixed(1)}&cent;</td>
+      <td>${fmtMoney(r.mileageCost)}</td>
+      <td>${fmtMoney(r.tollCost)}</td>
+      <td>${fmtMoney(r.total)}</td>
+    </tr>
+  `).join('');
+  return gigTotal + legTotal;
+}
+
+const KNOWN_EXPENSE_CATEGORIES = ['Dues', 'Food', 'Gear', 'Lodging', 'Travel'];
+function normalizeCategory(cat){
+  if(!cat) return 'Other';
+  const match = KNOWN_EXPENSE_CATEGORIES.find(k=>k.toLowerCase()===cat.trim().toLowerCase());
+  return match || 'Other';
+}
+
+let selectedChartYears = null; // null = not yet initialized; defaults to most recent 4 years
+
+function getAllYearsUnion(){
+  const set = new Set();
+  gigs.forEach(g=>{
+    if(g.date) set.add(g.date.slice(0,4));
+    if(g.datePaid) set.add(g.datePaid.slice(0,4));
+  });
+  expenses.forEach(e=>{ if(e.year!=null) set.add(String(e.year)); });
+  travelLegs.forEach(g=>{ if(g.year!=null) set.add(String(g.year)); });
+  return [...set].sort((a,b)=>b-a);
+}
+
+function updateYearToggleLabel(){
+  const btn = document.getElementById('yr-toggle');
+  if(!selectedChartYears || selectedChartYears.length===0){
+    btn.innerHTML = '<span class="ph">Select years...</span>';
+  } else {
+    btn.innerHTML = `<span>${selectedChartYears.slice().sort((a,b)=>b-a).join(', ')}</span>`;
+  }
+}
+
+function populateYearMultiselect(){
+  const allYears = getAllYearsUnion();
+  if(selectedChartYears === null){
+    selectedChartYears = allYears.slice(0,4);
+  }
+  const panel = document.getElementById('yr-panel');
+  panel.innerHTML = allYears.map(y=>`
+    <label class="multiselect-option">
+      <input type="checkbox" value="${y}" ${selectedChartYears.includes(y)?'checked':''}>
+      <span>${y}</span>
+    </label>
+  `).join('');
+  panel.querySelectorAll('input[type=checkbox]').forEach(cb=>{
+    cb.addEventListener('change', ()=>{
+      if(cb.checked){ if(!selectedChartYears.includes(cb.value)) selectedChartYears.push(cb.value); }
+      else { selectedChartYears = selectedChartYears.filter(y=>y!==cb.value); }
+      updateYearToggleLabel();
+      buildIncomeExpenseTable();
+    });
+  });
+  updateYearToggleLabel();
+}
+
+document.getElementById('yr-toggle').addEventListener('click', (e)=>{
+  e.stopPropagation();
+  document.getElementById('yr-panel').classList.toggle('open');
+});
+document.addEventListener('click', (e)=>{
+  const ms = document.getElementById('yr-multiselect');
+  if(!ms.contains(e.target)) document.getElementById('yr-panel').classList.remove('open');
+});
+
+function buildIncomeExpenseTable(){
+  const years = (selectedChartYears||[]).slice().sort((a,b)=>a-b);
+  const thead = document.getElementById('income-expense-thead');
+  const tbody = document.getElementById('income-expense-tbody');
+
+  if(years.length===0){
+    thead.innerHTML = '';
+    tbody.innerHTML = `<tr><td class="empty-note">Select at least one year above.</td></tr>`;
+    return;
+  }
+
+  const perYear = years.map(y=>{
+    const income = gigs
+      .filter(g=>g.paid && g.datePaid && g.datePaid.slice(0,4)===y)
+      .reduce((s,g)=>s+(g.amount||0),0);
+    const row = { year: y, income, Dues:0, Food:0, Gear:0, Lodging:0, Travel:0, Other:0 };
+    expenses.filter(e=>String(e.year)===y).forEach(e=>{
+      const c = normalizeCategory(e.category);
+      row[c] += (e.amount||0);
+    });
+    row.mileage = getGigMileageExpenses(y).reduce((s,r)=>s+r.total,0) + getLegMileageExpenses(y).reduce((s,r)=>s+r.total,0);
+    row.totalExpenses = row.Dues + row.Food + row.Gear + row.Lodging + row.Travel + row.mileage + row.Other;
+    row.net = row.income - row.totalExpenses;
+    return row;
+  });
+
+  const hasOther = perYear.some(r=>r.Other > 0.004);
+
+  thead.innerHTML = '<tr><th>Category</th>' + perYear.map(r=>`<th>${r.year}</th>`).join('') + '</tr>';
+
+  const lineItems = [
+    ['Income', 'income'],
+    ['Dues', 'Dues'],
+    ['Food', 'Food'],
+    ['Gear', 'Gear'],
+    ['Lodging', 'Lodging'],
+    ['Travel', 'Travel'],
+    ['Mileage', 'mileage']
+  ];
+  if(hasOther) lineItems.push(['Other', 'Other']);
+  lineItems.push(['Total Expenses', 'totalExpenses']);
+  lineItems.push(['Net (Income − Expenses)', 'net']);
+
+  tbody.innerHTML = lineItems.map(([label, key])=>{
+    const isTotalRow = key === 'totalExpenses' || key === 'net';
+    const rowStyle = isTotalRow ? ' style="border-top:2px solid var(--line);font-weight:600;"' : '';
+    return `<tr${rowStyle}>
+      <td>${label}</td>
+      ${perYear.map(r=>`<td>${fmtMoney(r[key])}</td>`).join('')}
+    </tr>`;
+  }).join('');
+}
+
+function renderIncomeExpenseChart(){
+  populateYearMultiselect();
+  buildIncomeExpenseTable();
+}
+
+function populateExpFilterOptions(){
+  const years = uniqueSorted(expenses.map(e=>e.year!=null ? String(e.year) : null)).sort((a,b)=>b-a);
+  const yearSel = document.getElementById('exp-year');
+  const prevYear = yearSel.value;
+  yearSel.innerHTML = '<option value="">All years</option>' + years.map(y=>`<option value="${y}">${y}</option>`).join('');
+  if(years.includes(prevYear)) yearSel.value = prevYear;
+
+  const cats = uniqueSorted(expenses.map(e=>e.category));
+  const catSel = document.getElementById('exp-category');
+  const prevCat = catSel.value;
+  catSel.innerHTML = '<option value="">All categories</option>' + cats.map(c=>`<option value="${c}">${c}</option>`).join('');
+  if(cats.includes(prevCat)) catSel.value = prevCat;
+}
+
+function getFilteredExpenses(){
+  const year = document.getElementById('exp-year').value;
+  const category = document.getElementById('exp-category').value;
+  return expenses.filter(e=>{
+    if(year && String(e.year)!==year) return false;
+    if(category && e.category!==category) return false;
+    return true;
+  });
+}
+
+function renderExpenses(){
+  renderIncomeExpenseChart();
+  populateExpFilterOptions();
+  const year = document.getElementById('exp-year').value;
+  const rows = getFilteredExpenses().slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const total = rows.reduce((s,e)=>s+(e.amount||0),0);
+  const mileageTotal = renderMileageExpenses(year);
+  document.getElementById('exp-stats').innerHTML = `
+    <div class="stat-chip">Items: <b>${rows.length}</b></div>
+    <div class="stat-chip">Logged expenses: <b>${fmtMoney(total)}</b></div>
+    <div class="stat-chip">Mileage expenses: <b>${fmtMoney(mileageTotal)}</b></div>
+    <div class="stat-chip">Grand total: <b>${fmtMoney(total+mileageTotal)}</b></div>
+  `;
+  const tbody = document.getElementById('exp-tbody');
+  if(rows.length===0){
+    tbody.innerHTML = `<tr><td colspan="7" class="empty-note">No expenses match these filters.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map(e=>`
+    <tr>
+      <td>${e.date||''}</td>
+      <td>${e.description||''}</td>
+      <td>${e.category||''}</td>
+      <td>${fmtMoney(e.amount)}</td>
+      <td>${e.seller||''}</td>
+      <td>${e.event||''}</td>
+      <td class="row-actions"><button data-exp-edit="${e.id}">Edit</button></td>
+    </tr>
+  `).join('');
+  tbody.querySelectorAll('[data-exp-edit]').forEach(btn=>{
+    btn.addEventListener('click', ()=>openExpModal(btn.getAttribute('data-exp-edit')));
+  });
+}
+
+function openExpModal(id){
+  editingExpId = id || null;
+  const e = id ? expenses.find(x=>String(x.id)===String(id)) : null;
+  document.getElementById('exp-modal-title').textContent = e ? 'Edit expense' : 'Add expense';
+  document.getElementById('exp-m-date').value = e ? (e.date||'') : '';
+  document.getElementById('exp-m-amount').value = e ? (e.amount||0) : '';
+  document.getElementById('exp-m-description').value = e ? (e.description||'') : '';
+  document.getElementById('exp-m-category').value = e ? (e.category||'') : '';
+  document.getElementById('exp-m-seller').value = e ? (e.seller||'') : '';
+  document.getElementById('exp-m-event').value = e ? (e.event||'') : '';
+  document.getElementById('exp-m-notes').value = e ? (e.notes||'') : '';
+  document.getElementById('exp-btn-delete').style.display = e ? 'inline-block' : 'none';
+  document.getElementById('exp-modal-overlay').classList.add('open');
+}
+
+function closeExpModal(){
+  document.getElementById('exp-modal-overlay').classList.remove('open');
+  editingExpId = null;
+}
+
+async function saveExpModal(){
+  const dateVal = document.getElementById('exp-m-date').value || null;
+  const payload = {
+    date: dateVal,
+    year: dateVal ? parseInt(dateVal.slice(0,4)) : null,
+    amount: parseFloat(document.getElementById('exp-m-amount').value) || 0,
+    description: document.getElementById('exp-m-description').value.trim(),
+    category: document.getElementById('exp-m-category').value.trim() || null,
+    seller: document.getElementById('exp-m-seller').value.trim() || null,
+    event: document.getElementById('exp-m-event').value.trim() || null,
+    notes: document.getElementById('exp-m-notes').value.trim() || null
+  };
+  if(!payload.description){ toast('Description is required'); return; }
+  try{
+    if(editingExpId){
+      const res = await fetch('/api/expenses/' + encodeURIComponent(editingExpId), {
+        method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)
+      });
+      if(!res.ok) throw new Error('save failed');
+      const updated = await res.json();
+      const idx = expenses.findIndex(x=>String(x.id)===String(editingExpId));
+      expenses[idx] = updated;
+    } else {
+      const res = await fetch('/api/expenses', {
+        method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)
+      });
+      if(!res.ok) throw new Error('save failed');
+      const created = await res.json();
+      expenses.push(created);
+    }
+    closeExpModal();
+    renderExpenses();
+    toast('Saved');
+  }catch(e){
+    toast('Save failed — check the server is running');
+  }
+}
+
+async function deleteExp(){
+  if(!editingExpId) return;
+  try{
+    const res = await fetch('/api/expenses/' + encodeURIComponent(editingExpId), { method:'DELETE' });
+    if(!res.ok) throw new Error('delete failed');
+    expenses = expenses.filter(x=>String(x.id)!==String(editingExpId));
+    closeExpModal();
+    renderExpenses();
+    toast('Deleted');
+  }catch(e){
+    toast('Delete failed — check the server is running');
+  }
+}
+
+function exportExpensesCSV(){
+  const rows = getFilteredExpenses();
+  const headers = ['Date','Description','Category','Amount','Seller','Event','Year','Notes'];
+  const lines = [headers.join(',')];
+  rows.forEach(e=>{
+    const row = [e.date, e.description, e.category, e.amount, e.seller, e.event, e.year, e.notes]
+      .map(v=>`"${(v===null||v===undefined?'':v).toString().replace(/"/g,'""')}"`);
+    lines.push(row.join(','));
+  });
+  const blob = new Blob([lines.join('\n')], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'expenses_export.csv';
+  a.click();
+}
+
+document.getElementById('exp-year').addEventListener('change', renderExpenses);
+document.getElementById('exp-category').addEventListener('change', renderExpenses);
+document.getElementById('btn-exp-reset').addEventListener('click', ()=>{
+  document.getElementById('exp-year').value='';
+  document.getElementById('exp-category').value='';
+  renderExpenses();
+});
+document.getElementById('btn-exp-add').addEventListener('click', ()=>openExpModal(null));
+document.getElementById('exp-btn-cancel').addEventListener('click', closeExpModal);
+document.getElementById('exp-btn-save').addEventListener('click', saveExpModal);
+document.getElementById('exp-btn-delete').addEventListener('click', deleteExp);
+document.getElementById('btn-exp-export').addEventListener('click', exportExpensesCSV);
+document.getElementById('exp-modal-overlay').addEventListener('click', (e)=>{ if(e.target.id==='exp-modal-overlay') closeExpModal(); });
+
+/* ---------- Travel Log ---------- */
+function populateLegFilterOptions(){
+  const years = uniqueSorted(travelLegs.map(g=>g.year!=null ? String(g.year) : null)).sort((a,b)=>b-a);
+  const yearSel = document.getElementById('leg-year');
+  const prevYear = yearSel.value;
+  yearSel.innerHTML = '<option value="">All years</option>' + years.map(y=>`<option value="${y}">${y}</option>`).join('');
+  if(years.includes(prevYear)) yearSel.value = prevYear;
+}
+
+function getFilteredLegs(){
+  const year = document.getElementById('leg-year').value;
+  const search = document.getElementById('leg-search').value.trim().toLowerCase();
+  return travelLegs.filter(g=>{
+    if(year && String(g.year)!==year) return false;
+    if(search && !((g.event||'').toLowerCase().includes(search))) return false;
+    return true;
+  });
+}
+
+function renderTravelLegs(){
+  populateLegFilterOptions();
+  const rows = getFilteredLegs().slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const totalMiles = rows.reduce((s,g)=>s+(g.miles||0),0);
+  const totalTolls = rows.reduce((s,g)=>s+(g.tollAmount||0),0);
+  document.getElementById('leg-stats').innerHTML = `
+    <div class="stat-chip">Legs: <b>${rows.length}</b></div>
+    <div class="stat-chip">Total miles: <b>${Math.round(totalMiles).toLocaleString()}</b></div>
+    <div class="stat-chip">Total tolls: <b>${fmtMoney(totalTolls)}</b></div>
+  `;
+  const tbody = document.getElementById('leg-tbody');
+  if(rows.length===0){
+    tbody.innerHTML = `<tr><td colspan="7" class="empty-note">No travel legs match these filters.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map(g=>`
+    <tr>
+      <td>${g.date||''}</td>
+      <td>${g.from||''}</td>
+      <td>${g.to||''}</td>
+      <td>${g.miles||0}</td>
+      <td>${fmtMoney(g.tollAmount)}</td>
+      <td>${g.event||''}</td>
+      <td class="row-actions"><button data-leg-edit="${g.id}">Edit</button></td>
+    </tr>
+  `).join('');
+  tbody.querySelectorAll('[data-leg-edit]').forEach(btn=>{
+    btn.addEventListener('click', ()=>openLegModal(btn.getAttribute('data-leg-edit')));
+  });
+}
+
+function openLegModal(id){
+  editingLegId = id || null;
+  const g = id ? travelLegs.find(x=>String(x.id)===String(id)) : null;
+  document.getElementById('leg-modal-title').textContent = g ? 'Edit travel leg' : 'Add travel leg';
+  document.getElementById('leg-m-date').value = g ? (g.date||'') : '';
+  document.getElementById('leg-m-miles').value = g ? (g.miles||0) : '';
+  document.getElementById('leg-m-from').value = g ? (g.from||'') : '';
+  document.getElementById('leg-m-to').value = g ? (g.to||'') : '';
+  document.getElementById('leg-m-tollamount').value = g ? (g.tollAmount||0) : '';
+  document.getElementById('leg-m-event').value = g ? (g.event||'') : '';
+  document.getElementById('leg-btn-delete').style.display = g ? 'inline-block' : 'none';
+  document.getElementById('leg-modal-overlay').classList.add('open');
+}
+
+function closeLegModal(){
+  document.getElementById('leg-modal-overlay').classList.remove('open');
+  editingLegId = null;
+}
+
+async function saveLegModal(){
+  const dateVal = document.getElementById('leg-m-date').value || null;
+  const payload = {
+    date: dateVal,
+    year: dateVal ? parseInt(dateVal.slice(0,4)) : null,
+    miles: parseFloat(document.getElementById('leg-m-miles').value) || 0,
+    from: document.getElementById('leg-m-from').value.trim(),
+    to: document.getElementById('leg-m-to').value.trim(),
+    tollAmount: parseFloat(document.getElementById('leg-m-tollamount').value) || 0,
+    event: document.getElementById('leg-m-event').value.trim() || null
+  };
+  if(!payload.from || !payload.to){ toast('From and To are required'); return; }
+  try{
+    if(editingLegId){
+      const res = await fetch('/api/travel-legs/' + encodeURIComponent(editingLegId), {
+        method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)
+      });
+      if(!res.ok) throw new Error('save failed');
+      const updated = await res.json();
+      const idx = travelLegs.findIndex(x=>String(x.id)===String(editingLegId));
+      travelLegs[idx] = updated;
+    } else {
+      const res = await fetch('/api/travel-legs', {
+        method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)
+      });
+      if(!res.ok) throw new Error('save failed');
+      const created = await res.json();
+      travelLegs.push(created);
+    }
+    closeLegModal();
+    renderTravelLegs();
+    toast('Saved');
+  }catch(e){
+    toast('Save failed — check the server is running');
+  }
+}
+
+async function deleteLeg(){
+  if(!editingLegId) return;
+  try{
+    const res = await fetch('/api/travel-legs/' + encodeURIComponent(editingLegId), { method:'DELETE' });
+    if(!res.ok) throw new Error('delete failed');
+    travelLegs = travelLegs.filter(x=>String(x.id)!==String(editingLegId));
+    closeLegModal();
+    renderTravelLegs();
+    toast('Deleted');
+  }catch(e){
+    toast('Delete failed — check the server is running');
+  }
+}
+
+function exportLegsCSV(){
+  const rows = getFilteredLegs();
+  const headers = ['Date','From','To','Miles','TollAmount','Event','Year'];
+  const lines = [headers.join(',')];
+  rows.forEach(g=>{
+    const row = [g.date, g.from, g.to, g.miles, g.tollAmount, g.event, g.year]
+      .map(v=>`"${(v===null||v===undefined?'':v).toString().replace(/"/g,'""')}"`);
+    lines.push(row.join(','));
+  });
+  const blob = new Blob([lines.join('\n')], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'travel_log_export.csv';
+  a.click();
+}
+
+document.getElementById('leg-year').addEventListener('change', renderTravelLegs);
+document.getElementById('leg-search').addEventListener('input', renderTravelLegs);
+document.getElementById('btn-leg-reset').addEventListener('click', ()=>{
+  document.getElementById('leg-year').value='';
+  document.getElementById('leg-search').value='';
+  renderTravelLegs();
+});
+document.getElementById('btn-leg-add').addEventListener('click', ()=>openLegModal(null));
+document.getElementById('leg-btn-cancel').addEventListener('click', closeLegModal);
+document.getElementById('leg-btn-save').addEventListener('click', saveLegModal);
+document.getElementById('leg-btn-delete').addEventListener('click', deleteLeg);
+document.getElementById('btn-leg-export').addEventListener('click', exportLegsCSV);
+document.getElementById('leg-modal-overlay').addEventListener('click', (e)=>{ if(e.target.id==='leg-modal-overlay') closeLegModal(); });
+
+loadData();
+</script>
+</body>
+</html>

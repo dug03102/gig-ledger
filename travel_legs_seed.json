@@ -1,0 +1,317 @@
+[
+ {
+  "date": "2025-02-19",
+  "from": "Home",
+  "to": "Londonderry Park and Ride",
+  "miles": 9.0,
+  "event": "US Masters Indoor National Championship",
+  "year": 2025,
+  "tollAmount": 0
+ },
+ {
+  "date": "2025-02-24",
+  "from": "Londonderry Park and Ride",
+  "to": "Home",
+  "miles": 9.0,
+  "event": "US Masters Indoor National Championship",
+  "year": 2025,
+  "tollAmount": 0
+ },
+ {
+  "date": "2025-03-09",
+  "from": "Home",
+  "to": "Bishop Brady",
+  "miles": 18.0,
+  "event": "NHTOA Annual Meeting",
+  "year": 2025,
+  "tollAmount": 0.7
+ },
+ {
+  "date": "2025-03-09",
+  "from": "99 restaurant",
+  "to": "Home",
+  "miles": 19.0,
+  "event": "NHTOA Annual Meeting",
+  "year": 2025,
+  "tollAmount": 0.7
+ },
+ {
+  "date": "2025-03-09",
+  "from": "Bishop Brady",
+  "to": "99 Restaurant",
+  "miles": 6.5,
+  "event": "NHTOA Annual Meeting",
+  "year": 2025,
+  "tollAmount": 0
+ },
+ {
+  "date": "2025-03-12",
+  "from": "Home",
+  "to": "Hampton Inn Teaneck",
+  "miles": 242.0,
+  "event": "Nike Indoor Nationals",
+  "year": 2025,
+  "tollAmount": 1.3
+ },
+ {
+  "date": "2025-03-16",
+  "from": "Hampton Inn Teaneck",
+  "to": "Armory",
+  "miles": 6.0,
+  "event": "Nike Indoor Nationals",
+  "year": 2025,
+  "tollAmount": 18.31
+ },
+ {
+  "date": "2025-03-16",
+  "from": "32 Broad St. Flemington NJ",
+  "to": "Home",
+  "miles": 315.0,
+  "event": "Nike Indoor Nationals",
+  "year": 2025,
+  "tollAmount": 13.11
+ },
+ {
+  "date": "2025-03-16",
+  "from": "Armory",
+  "to": "Hampton Inn Teaneck",
+  "miles": 6.0,
+  "event": "Nike Indoor Nationals",
+  "year": 2025,
+  "tollAmount": 0
+ },
+ {
+  "date": "2026-01-07",
+  "from": "UNH",
+  "to": "Portland Courtyard",
+  "miles": 51.0,
+  "event": "USM, High School Maine, NH Indoor Meets",
+  "year": 2026,
+  "tollAmount": 0
+ },
+ {
+  "date": "2026-01-08",
+  "from": "USM",
+  "to": "Portland Courtyard",
+  "miles": 8.0,
+  "event": "Maine High School",
+  "year": 2026,
+  "tollAmount": 0
+ },
+ {
+  "date": "2025-03-16",
+  "from": "Hampton Inn Teaneck",
+  "to": "32 Broad ST. Flemington NH",
+  "miles": 61.0,
+  "event": "Nike Indoor Nationals",
+  "year": 2025,
+  "tollAmount": 5.54
+ },
+ {
+  "date": "2025-06-22",
+  "from": "Nashua South",
+  "to": "Nashua North",
+  "miles": 4.7,
+  "event": "Nashua Dec/Hep",
+  "year": 2025,
+  "tollAmount": 0
+ },
+ {
+  "date": "2026-01-08",
+  "from": "Sunday River",
+  "to": "USM",
+  "miles": 65.0,
+  "event": "Maine High School",
+  "year": 2026,
+  "tollAmount": 2.73
+ },
+ {
+  "date": "2026-01-09",
+  "from": "Portland Courtyard",
+  "to": "USM",
+  "miles": 8.0,
+  "event": "Maine High School",
+  "year": 2026,
+  "tollAmount": 0
+ },
+ {
+  "date": "2026-01-11",
+  "from": "Portland Courtyard",
+  "to": "USM",
+  "miles": 8.0,
+  "event": "NH Indoor Track League",
+  "year": 2026,
+  "tollAmount": 0
+ },
+ {
+  "date": "2026-01-11",
+  "from": "USM",
+  "to": "Home",
+  "miles": 101.0,
+  "event": "NH Indoor Track League",
+  "year": 2026,
+  "tollAmount": 2.73
+ },
+ {
+  "date": "2026-01-09",
+  "from": "USM",
+  "to": "Portland Courtyard",
+  "miles": 8.0,
+  "event": "Maine High School",
+  "year": 2026,
+  "tollAmount": 0
+ },
+ {
+  "date": "2026-01-10",
+  "from": "USM",
+  "to": "Portland Courtyard",
+  "miles": 8.0,
+  "event": "Maine High School",
+  "year": 2026,
+  "tollAmount": 0
+ },
+ {
+  "date": "2026-01-10",
+  "from": "Portland Courtyard",
+  "to": "USM",
+  "miles": 8.0,
+  "event": "Maine High School",
+  "year": 2026,
+  "tollAmount": 0
+ },
+ {
+  "date": "2026-01-19",
+  "from": "Home",
+  "to": "New Balance",
+  "miles": 63.0,
+  "event": "NE10",
+  "year": 2026,
+  "tollAmount": 0
+ },
+ {
+  "date": "2026-01-19",
+  "from": "New BALANCE",
+  "to": "Sheraton Boston Netwon",
+  "miles": 3.0,
+  "event": "NE10",
+  "year": 2026,
+  "tollAmount": 0
+ },
+ {
+  "date": "2026-01-20",
+  "from": "Sheraton Boston Netwon",
+  "to": "New BALANCE",
+  "miles": 3.0,
+  "event": "NE10",
+  "year": 2026,
+  "tollAmount": 0
+ },
+ {
+  "date": "2026-01-20",
+  "from": "New BALANCE",
+  "to": "Smith College",
+  "miles": 98.0,
+  "event": "Smith College MEET",
+  "year": 2026,
+  "tollAmount": 0
+ },
+ {
+  "date": "2026-01-20",
+  "from": "Smith College",
+  "to": "Home",
+  "miles": 114.0,
+  "event": "Smith College MEET",
+  "year": 2026,
+  "tollAmount": 0
+ },
+ {
+  "date": "2026-05-01",
+  "from": "Home",
+  "to": "So. Conn. ST",
+  "miles": 170.0,
+  "event": "2026 NE 10 Outdoor Chmpionships",
+  "year": 2026,
+  "tollAmount": 2.4
+ },
+ {
+  "date": "2026-05-01",
+  "from": "So. Conn. ST",
+  "to": "Pacific Buffet and Grill",
+  "miles": 15.0,
+  "event": "2026 NE 10 Outdoor Chmpionships",
+  "year": 2026,
+  "tollAmount": 0
+ },
+ {
+  "date": "2026-05-01",
+  "from": "Pacific Buffet and Grill",
+  "to": "Tumbull Marriott",
+  "miles": 29.0,
+  "event": "2026 NE 10 Outdoor Chmpionships",
+  "year": 2026,
+  "tollAmount": 0
+ },
+ {
+  "date": "2026-05-02",
+  "from": "Trumbull Marriott",
+  "to": "So. Conn. ST",
+  "miles": 16.0,
+  "event": "2026 NE 10 Outdoor Chmpionships",
+  "year": 2026,
+  "tollAmount": 0
+ },
+ {
+  "date": "2026-05-02",
+  "from": "So. Conn. ST",
+  "to": "Home",
+  "miles": 170.0,
+  "event": "2026 NE 10 Outdoor Chmpionships",
+  "year": 2026,
+  "tollAmount": 2.4
+ },
+ {
+  "date": "2026-05-12",
+  "from": "Home",
+  "to": "Springfield Suites \u2013 Harrisburg",
+  "miles": 421.0,
+  "event": "ACC Outdoor Championships",
+  "year": 2026,
+  "tollAmount": 3.2
+ },
+ {
+  "date": "2026-05-13",
+  "from": "Springfield Suites - Harrisburg",
+  "to": "Atempo by Hilton Louisville",
+  "miles": 573.0,
+  "event": "ACC Outdoor Championships",
+  "year": 2026,
+  "tollAmount": 20.09
+ },
+ {
+  "date": "2026-05-17",
+  "from": "Atempo by Hilton Louisville",
+  "to": "Phil Dixon\u2019s",
+  "miles": 127.0,
+  "event": "ACC Outdoor Championships",
+  "year": 2026,
+  "tollAmount": 2.68
+ },
+ {
+  "date": "2026-05-17",
+  "from": "Phil Dixon",
+  "to": "Fairfield Inn \u2013 New Stantont",
+  "miles": 365.0,
+  "event": "ACC Outdoor Championships",
+  "year": 2026,
+  "tollAmount": 0
+ },
+ {
+  "date": "2026-05-18",
+  "from": "Fairfield Inn \u2013 New Stantont",
+  "to": "Home",
+  "miles": 598.0,
+  "event": "ACC Outdoor Championships",
+  "year": 2026,
+  "tollAmount": 3.18
+ }
+]

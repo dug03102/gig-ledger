@@ -1,0 +1,592 @@
+[
+ {
+  "date": "2025-01-03",
+  "description": "Airline tickets to Gainesville",
+  "amount": 619.78,
+  "category": "Travel",
+  "seller": "Travelocity",
+  "event": "US Masters Indoor National Championship",
+  "year": 2025,
+  "notes": null
+ },
+ {
+  "date": "2025-01-15",
+  "description": "Leica D5 Disto",
+  "amount": 549.0,
+  "category": "Gear",
+  "seller": "Amazon/Stallion",
+  "event": null,
+  "year": 2025,
+  "notes": null
+ },
+ {
+  "date": "2025-01-15",
+  "description": "Tripod/Mobile Charger",
+  "amount": 48.8,
+  "category": "Gear",
+  "seller": "Walmart",
+  "event": null,
+  "year": 2025,
+  "notes": null
+ },
+ {
+  "date": "2025-02-08",
+  "description": "Food while at states",
+  "amount": 12.0,
+  "category": "Food",
+  "seller": "McDonalds",
+  "event": "NH State High School",
+  "year": 2025,
+  "notes": null
+ },
+ {
+  "date": "2025-02-08",
+  "description": "Hotel for States",
+  "amount": 266.91,
+  "category": "Lodging",
+  "seller": "Marriott",
+  "event": "NH State High School",
+  "year": 2025,
+  "notes": null
+ },
+ {
+  "date": "2025-02-15",
+  "description": "USATF Shirts",
+  "amount": 116.34,
+  "category": "Gear",
+  "seller": "USATF",
+  "event": null,
+  "year": 2025,
+  "notes": null
+ },
+ {
+  "date": "2025-02-18",
+  "description": "Concord Coach",
+  "amount": 40.0,
+  "category": "Travel",
+  "seller": "Concord Coach",
+  "event": "US Masters Indoor National Championship",
+  "year": 2025,
+  "notes": null
+ },
+ {
+  "date": "2025-02-19",
+  "description": "Breakfast",
+  "amount": 11.06,
+  "category": "Food",
+  "seller": "McDonalds",
+  "event": "US Masters Indoor National Championship",
+  "year": 2025,
+  "notes": null
+ },
+ {
+  "date": "2025-02-19",
+  "description": "Dinner",
+  "amount": 46.9,
+  "category": "Food",
+  "seller": "Texas Roadhouse",
+  "event": "US Masters Indoor National Championship",
+  "year": 2025,
+  "notes": null
+ },
+ {
+  "date": "2025-02-19",
+  "description": "Checked Bag",
+  "amount": 35.0,
+  "category": "Travel",
+  "seller": "Delta",
+  "event": "US Masters Indoor National Championship",
+  "year": 2025,
+  "notes": null
+ },
+ {
+  "date": "2025-02-20",
+  "description": "Dinner",
+  "amount": 38.0,
+  "category": "Food",
+  "seller": "Miller\u2019s Ale House",
+  "event": "US Masters Indoor National Championship",
+  "year": 2025,
+  "notes": null
+ },
+ {
+  "date": "2025-02-21",
+  "description": "Dinner",
+  "amount": 47.0,
+  "category": "Food",
+  "seller": "Texas Roadhouse",
+  "event": "US Masters Indoor National Championship",
+  "year": 2025,
+  "notes": null
+ },
+ {
+  "date": "2025-02-22",
+  "description": "Dinner at Spurriers",
+  "amount": 46.0,
+  "category": "Food",
+  "seller": "Spurriers",
+  "event": "US Masters Indoor National Championship",
+  "year": 2025,
+  "notes": null
+ },
+ {
+  "date": "2025-02-23",
+  "description": "Dinner",
+  "amount": 29.0,
+  "category": "Food",
+  "seller": "Miller\u2019s Ale House",
+  "event": "US Masters Indoor National Championship",
+  "year": 2025,
+  "notes": null
+ },
+ {
+  "date": "2025-02-24",
+  "description": "Breakfast",
+  "amount": 13.95,
+  "category": "Food",
+  "seller": "Tailwind Concessions",
+  "event": "US Masters Indoor National Championship",
+  "year": 2025,
+  "notes": null
+ },
+ {
+  "date": "2025-02-24",
+  "description": "Uber to Airport",
+  "amount": 10.0,
+  "category": "Travel",
+  "seller": "Uber",
+  "event": "US Masters Indoor National Championship",
+  "year": 2025,
+  "notes": null
+ },
+ {
+  "date": "2025-02-24",
+  "description": "Airline to World Masters(GNV)",
+  "amount": 845.12,
+  "category": "Travel",
+  "seller": "Travelocity",
+  "event": "World Masters Indoor National Championship",
+  "year": 2025,
+  "notes": null
+ },
+ {
+  "date": "2025-03-07",
+  "description": "USATF Wet weather and hats",
+  "amount": 174.55,
+  "category": "Gear",
+  "seller": "USATF",
+  "event": null,
+  "year": 2025,
+  "notes": null
+ },
+ {
+  "date": "2025-03-09",
+  "description": "NHTOA Dues",
+  "amount": 50.0,
+  "category": "Dues",
+  "seller": "NHTOA",
+  "event": null,
+  "year": 2025,
+  "notes": null
+ },
+ {
+  "date": "2025-03-09",
+  "description": "Dinner",
+  "amount": 23.16,
+  "category": "Food",
+  "seller": "99 Restaurant",
+  "event": null,
+  "year": 2025,
+  "notes": "Bob Gidari, Marty Kahler, Bryan Cahoon, Nancy Eastman"
+ },
+ {
+  "date": "2025-03-09",
+  "description": "NHTOA Hat",
+  "amount": 15.0,
+  "category": "Gear",
+  "seller": "Larry Martin",
+  "event": null,
+  "year": 2025,
+  "notes": null
+ },
+ {
+  "date": "2025-03-13",
+  "description": "Dinner",
+  "amount": 0,
+  "category": "Food",
+  "seller": "Marriott",
+  "event": "Nike Indoor Nationals",
+  "year": 2025,
+  "notes": null
+ },
+ {
+  "date": "2025-03-13",
+  "description": "Lunch",
+  "amount": 40.59,
+  "category": "Food",
+  "seller": "Compton\u2019s(Doordash)",
+  "event": "Nike Indoor Nationals",
+  "year": 2025,
+  "notes": null
+ },
+ {
+  "date": "2025-03-13",
+  "description": "UBER to Armory",
+  "amount": 46.65,
+  "category": "Travel",
+  "seller": "Uber",
+  "event": "Nike Indoor Nationals",
+  "year": 2025,
+  "notes": null
+ },
+ {
+  "date": "2025-03-14",
+  "description": "Dinner",
+  "amount": 40.0,
+  "category": "Food",
+  "seller": "Marriott",
+  "event": "Nike Indoor Nationals",
+  "year": 2025,
+  "notes": "Bob Gidari, Marty Kahler, Bryan Cahoon, Pat Lavelle, Tina Crocker"
+ },
+ {
+  "date": "2025-03-15",
+  "description": "Dinner",
+  "amount": 40.0,
+  "category": "Food",
+  "seller": "Marriott",
+  "event": "Nike Indoor Nationals",
+  "year": 2025,
+  "notes": "Pat Lavelle, Marty Kahl;er, Bryan Cahoon, Carl"
+ },
+ {
+  "date": "2025-03-16",
+  "description": "Parking",
+  "amount": 31.0,
+  "category": "Travel",
+  "seller": "New York Presbystreian Parking",
+  "event": "Nike Indoor Nationals",
+  "year": 2025,
+  "notes": null
+ },
+ {
+  "date": "2025-03-19",
+  "description": "Seat Upgrade",
+  "amount": 86.54,
+  "category": "Travel",
+  "seller": "American Airlines",
+  "event": "World Masters Indoor National Championship",
+  "year": 2025,
+  "notes": null
+ },
+ {
+  "date": "2025-03-21",
+  "description": "Airline Baggage",
+  "amount": 35.0,
+  "category": "Travel",
+  "seller": "American Airlines",
+  "event": "World Masters Indoor National Championship",
+  "year": 2025,
+  "notes": null
+ },
+ {
+  "date": "2025-03-22",
+  "description": "Lunch",
+  "amount": 20.62,
+  "category": "Food",
+  "seller": "Daves New York Deli",
+  "event": "World Masters Indoor National Championship",
+  "year": 2025,
+  "notes": "Martin Jahler"
+ },
+ {
+  "date": "2025-03-22",
+  "description": "Dinner",
+  "amount": 40.0,
+  "category": "Food",
+  "seller": "Miller\u2019s Ale House",
+  "event": "World Masters Indoor National Championship",
+  "year": 2025,
+  "notes": "Bob Gidari, Martin kahler"
+ },
+ {
+  "date": "2025-03-22",
+  "description": "Breakfast",
+  "amount": 17.8,
+  "category": "Food",
+  "seller": "Einstein Bros. Bagels",
+  "event": "World Masters Indoor National Championship",
+  "year": 2025,
+  "notes": null
+ },
+ {
+  "date": "2025-03-22",
+  "description": "Uber to Logan",
+  "amount": 102.92,
+  "category": "Travel",
+  "seller": "Uber",
+  "event": "World Masters Indoor National Championship",
+  "year": 2025,
+  "notes": null
+ },
+ {
+  "date": "2025-03-23",
+  "description": "Lunch",
+  "amount": 20.0,
+  "category": "Food",
+  "seller": "Gators Den",
+  "event": "World Masters Indoor National Championship",
+  "year": 2025,
+  "notes": null
+ },
+ {
+  "date": "2025-03-23",
+  "description": "Uber to Track",
+  "amount": 26.93,
+  "category": "Travel",
+  "seller": "Uber",
+  "event": "World Masters Indoor National Championship",
+  "year": 2025,
+  "notes": null
+ },
+ {
+  "date": "2025-03-24",
+  "description": "Dinner",
+  "amount": 72.0,
+  "category": "Food",
+  "seller": "La Fiesta",
+  "event": "World Masters Indoor National Championship",
+  "year": 2025,
+  "notes": "Melita Aquinas, Teri Mccarrel, Jon Dias"
+ },
+ {
+  "date": "2025-03-25",
+  "description": "Dinner",
+  "amount": 38.0,
+  "category": "Food",
+  "seller": "La Fiesta",
+  "event": "World Masters Indoor National Championship",
+  "year": 2025,
+  "notes": "Melita Aquinas, Teri Mccarrel, Jon Dias"
+ },
+ {
+  "date": "2025-03-25",
+  "description": "Dinner",
+  "amount": 51.0,
+  "category": "Food",
+  "seller": "World of Beers",
+  "event": "World Masters Indoor National Championship",
+  "year": 2025,
+  "notes": "Bob Gidari, Martin Kahler"
+ },
+ {
+  "date": "2025-03-27",
+  "description": "Dinner",
+  "amount": 34.0,
+  "category": "Food",
+  "seller": "La Fiesta",
+  "event": "World Masters Indoor National Championship",
+  "year": 2025,
+  "notes": "Melita Aquinas, Teri McCarrel, Ajay, Anthony, Jon Dias, Paula"
+ },
+ {
+  "date": "2025-03-29",
+  "description": "Dinner",
+  "amount": 65.0,
+  "category": "Food",
+  "seller": "Harrys",
+  "event": "World Masters Indoor National Championship",
+  "year": 2025,
+  "notes": "Melita Aquinas, Tim, Brandon, Paula"
+ },
+ {
+  "date": "2025-03-29",
+  "description": "Airline Baggage",
+  "amount": 35.0,
+  "category": "Travel",
+  "seller": "American Airlines",
+  "event": "World Masters Indoor National Championship",
+  "year": 2025,
+  "notes": null
+ },
+ {
+  "date": "2025-04-05",
+  "description": "Breakfast",
+  "amount": 10.0,
+  "category": "Food",
+  "seller": "McDonalds",
+  "event": "UMass Flagship Opener",
+  "year": 2025,
+  "notes": null
+ },
+ {
+  "date": "2025-04-05",
+  "description": "Dinner",
+  "amount": 12.0,
+  "category": "Food",
+  "seller": "McDonalds",
+  "event": "UMass Flagship Opener",
+  "year": 2025,
+  "notes": null
+ },
+ {
+  "date": "2026-01-08",
+  "description": "Dinner",
+  "amount": 12.0,
+  "category": "Food",
+  "seller": "McDonalds",
+  "event": "SBAA Maine",
+  "year": 2026,
+  "notes": null
+ },
+ {
+  "date": "2026-01-09",
+  "description": "Breakfast",
+  "amount": 10.0,
+  "category": "Food",
+  "seller": "McDonalds",
+  "event": "Western Maine",
+  "year": 2026,
+  "notes": null
+ },
+ {
+  "date": "2026-01-09",
+  "description": "Lunch",
+  "amount": 25.64,
+  "category": "Food",
+  "seller": "Roasty\u2019s",
+  "event": "Western Maine",
+  "year": 2026,
+  "notes": null
+ },
+ {
+  "date": "2026-01-10",
+  "description": "Lunch",
+  "amount": 30.82,
+  "category": "Food",
+  "seller": "Roasty\u2019s",
+  "event": "USM",
+  "year": 2026,
+  "notes": null
+ },
+ {
+  "date": "2026-01-11",
+  "description": "Breakfast",
+  "amount": 12.0,
+  "category": "Food",
+  "seller": "McDonalds",
+  "event": "NHITL",
+  "year": 2026,
+  "notes": null
+ },
+ {
+  "date": "2026-01-19",
+  "description": "Tolls",
+  "amount": 0.53,
+  "category": "Travel",
+  "seller": "MASSS DOT",
+  "event": "NE10",
+  "year": 2026,
+  "notes": null
+ },
+ {
+  "date": "2026-01-19",
+  "description": "Dinner",
+  "amount": 35.0,
+  "category": "Food",
+  "seller": "Shraton",
+  "event": "NE10",
+  "year": 2026,
+  "notes": null
+ },
+ {
+  "date": "2026-01-20",
+  "description": "Tolls",
+  "amount": 3.05,
+  "category": "Travel",
+  "seller": "MASS DOT",
+  "event": "Smith College",
+  "year": 2026,
+  "notes": null
+ },
+ {
+  "date": "2026-03-28",
+  "description": "Dinner",
+  "amount": 141.0,
+  "category": "Food",
+  "seller": "UMI",
+  "event": "US Nationbals",
+  "year": 2026,
+  "notes": "Bob Gidari, Tina Crocker, Pat Lavelle, Liz Haygood, AJ Provost"
+ },
+ {
+  "date": "2026-05-01",
+  "description": "Breakfast",
+  "amount": 9.72,
+  "category": "Food",
+  "seller": "McDonalds",
+  "event": "NE10 Outdoor Championships",
+  "year": 2026,
+  "notes": null
+ },
+ {
+  "date": "2026-05-01",
+  "description": "Dinner",
+  "amount": 30.0,
+  "category": "Food",
+  "seller": "Pacific Buffet and Grill",
+  "event": "NE10 Outdoor Championships",
+  "year": 2026,
+  "notes": "Pat Lavelle Bryan Cahoon"
+ },
+ {
+  "date": "2026-05-18",
+  "description": "Fairfield Inn New Stanton",
+  "amount": 140.33,
+  "category": "Lodging",
+  "seller": "Fairfield Inn New Stanton",
+  "event": "ACC Championship",
+  "year": 2026,
+  "notes": null
+ },
+ {
+  "date": "2026-05-13",
+  "description": "Springfield Suites - Harrisburg",
+  "amount": 140.33,
+  "category": "Lodging",
+  "seller": "Springhilll Suites \u2013 Harrisburg",
+  "event": "ACC Championship",
+  "year": 2026,
+  "notes": null
+ },
+ {
+  "date": "2026-05-04",
+  "description": "Airfare \u2013 MHT- Fort Myers",
+  "amount": 162.0,
+  "category": "Travel",
+  "seller": "Breeze Airline",
+  "event": "UA Nationals",
+  "year": 2026,
+  "notes": "Departure Date 5/27"
+ },
+ {
+  "date": "2026-05-04",
+  "description": "Airfare \u2013 Fort Myers to MHT",
+  "amount": 217.2,
+  "category": "Travel",
+  "seller": "Southwest Airlines",
+  "event": "UA Nationals",
+  "year": 2026,
+  "notes": "Departure Date 6/1"
+ },
+ {
+  "date": "2027-06-01",
+  "description": "Alamo Rent-a-car",
+  "amount": 235.17,
+  "category": "Travel",
+  "seller": "Alamo",
+  "event": "UA Nationals",
+  "year": 2026,
+  "notes": null
+ }
+]
