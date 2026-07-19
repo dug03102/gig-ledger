@@ -241,6 +241,7 @@
       <h1>Gig Ledger</h1>
     </div>
     <div class="scoreboard" id="scoreboard"></div>
+    <a href="/logout" class="btn btn-ghost" style="align-self:center;">Log out</a>
   </header>
 
   <nav class="tabs">
@@ -248,6 +249,7 @@
     <button class="tab-btn" data-tab="locations">Locations</button>
     <button class="tab-btn" data-tab="expenses">Expenses</button>
     <button class="tab-btn" data-tab="travel">Travel Log</button>
+    <button class="tab-btn" data-tab="roles">Roles</button>
   </nav>
 
   <div class="tab-page active" id="tab-gigs">
@@ -261,7 +263,7 @@
       </div>
       <div class="field">
         <label for="f-relative-n">Last</label>
-        <div style="display:flex;gap:6px;" title="Combines with Year above — leave Year blank to use this on its own">
+        <div style="display:flex;gap:6px;" title="Using this clears the Year filter above, and vice versa">
           <input type="number" id="f-relative-n" min="1" style="width:64px;min-width:64px;" placeholder="e.g. 2">
           <select id="f-relative-unit">
             <option value="days">Days</option>
@@ -294,6 +296,13 @@
         <label for="f-search">Search event / location</label>
         <input type="text" id="f-search" placeholder="e.g. SNHU, Riley Park...">
       </div>
+      <div class="field" style="justify-content:flex-end;">
+        <label for="f-championship" style="visibility:hidden;">Championship</label>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <input type="checkbox" id="f-championship" style="width:18px;height:18px;">
+          <label for="f-championship" style="margin:0;cursor:pointer;white-space:nowrap;">Championships only</label>
+        </div>
+      </div>
       <button class="btn btn-brass" id="btn-add">+ Add gig</button>
       <button class="btn btn-ghost" id="btn-pay-add">$ Record payment</button>
       <div class="spacer"></div>
@@ -313,7 +322,7 @@
   <section class="panel">
     <h2>Gigs (<span id="row-count">0</span>)</h2>
     <div class="table-scroll">
-      <table>
+      <table id="gigs-table">
         <thead>
           <tr>
             <th data-key="date">Date</th>
@@ -325,6 +334,7 @@
             <th data-key="paid">Paid</th>
             <th data-key="amount">Amount</th>
             <th data-key="mileage">Miles</th>
+            <th data-key="championship">Champ</th>
             <th></th>
           </tr>
         </thead>
@@ -360,14 +370,14 @@
     </section>
     <section class="panel">
       <div class="table-scroll">
-        <table>
+        <table id="loc-table">
           <thead>
             <tr>
-              <th>Name</th>
-              <th>Visits</th>
-              <th>Mileage</th>
-              <th>Tolls</th>
-              <th>Toll Amount</th>
+              <th data-key="name">Name</th>
+              <th data-key="visits">Visits</th>
+              <th data-key="mileage">Mileage</th>
+              <th data-key="tolls">Tolls</th>
+              <th data-key="tollAmount">Toll Amount</th>
               <th></th>
             </tr>
           </thead>
@@ -404,8 +414,27 @@
           <select id="exp-year"></select>
         </div>
         <div class="field">
+          <label for="exp-relative-n">Last</label>
+          <div style="display:flex;gap:6px;" title="Using this clears the Year filter above, and vice versa">
+            <input type="number" id="exp-relative-n" min="1" style="width:64px;min-width:64px;" placeholder="e.g. 2">
+            <select id="exp-relative-unit">
+              <option value="days">Days</option>
+              <option value="months">Months</option>
+              <option value="years">Years</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
           <label for="exp-category">Category</label>
           <select id="exp-category"></select>
+        </div>
+        <div class="field" title="Filters One-time Expenses, Mileage Expense, and their totals">
+          <label for="exp-sport">Sport</label>
+          <select id="exp-sport">
+            <option value="">All sports</option>
+            <option value="Track">Track &amp; Field</option>
+            <option value="Baseball">Baseball</option>
+          </select>
         </div>
         <button class="btn btn-ghost" id="btn-exp-reset">Clear filters</button>
         <div class="spacer"></div>
@@ -416,15 +445,16 @@
     <section class="panel">
       <div class="stat-row" id="exp-stats"></div>
       <div class="table-scroll">
-        <table>
+        <table id="exp-table">
           <thead>
             <tr>
-              <th>Date</th>
-              <th>Description</th>
-              <th>Category</th>
-              <th>Amount</th>
-              <th>Seller</th>
-              <th>Event</th>
+              <th data-key="date">Date</th>
+              <th data-key="description">Description</th>
+              <th data-key="category">Category</th>
+              <th data-key="amount">Amount</th>
+              <th data-key="seller">Seller</th>
+              <th data-key="sport">Sport</th>
+              <th data-key="event">Event</th>
               <th></th>
             </tr>
           </thead>
@@ -438,21 +468,33 @@
       <p style="font-size:12px;color:var(--ink-soft);margin:-6px 0 12px;">
         Gigs are assumed round trip: 2 &times; mileage &times; the IRS standard mileage rate for that year,
         plus 2 &times; tolls. Travel Log legs are counted once (they're already one-way point-to-point) at
-        the same year's rate, plus their tolls. Uses the Year filter above.
+        the same year's rate, plus their tolls. Uses the Year/Last and Sport filters above.
       </p>
       <div class="stat-row" id="mileage-stats"></div>
+      <details class="mileage-rate-ref" style="margin:0 0 14px;">
+        <summary style="cursor:pointer;font-size:12px;color:var(--ink-soft);">IRS mileage rate by year (reference)</summary>
+        <div class="table-scroll" style="margin-top:8px;">
+          <table id="mileage-rate-table">
+            <thead>
+              <tr><th data-key="year">Year</th><th data-key="rate">Rate</th></tr>
+            </thead>
+            <tbody id="mileage-rate-tbody"></tbody>
+          </table>
+        </div>
+      </details>
       <div class="table-scroll">
-        <table>
+        <table id="mileage-table">
           <thead>
             <tr>
-              <th>Date</th>
-              <th>Source</th>
-              <th>Description</th>
-              <th>Miles</th>
-              <th>Rate</th>
-              <th>Mileage $</th>
-              <th>Tolls $</th>
-              <th>Total $</th>
+              <th data-key="date">Date</th>
+              <th data-key="source">Source</th>
+              <th data-key="label">Description</th>
+              <th data-key="sport">Sport</th>
+              <th data-key="miles">Miles</th>
+              <th data-key="rate">Rate</th>
+              <th data-key="mileageCost">Mileage $</th>
+              <th data-key="tollCost">Tolls $</th>
+              <th data-key="total">Total $</th>
             </tr>
           </thead>
           <tbody id="mileage-tbody"></tbody>
@@ -461,6 +503,7 @@
     </section>
   </div><!-- /tab-expenses -->
 
+
   <div class="tab-page" id="tab-travel">
     <section class="panel">
       <h2>Multi-day Travel Log</h2>
@@ -468,6 +511,14 @@
         <div class="field">
           <label for="leg-year">Year</label>
           <select id="leg-year"></select>
+        </div>
+        <div class="field">
+          <label for="leg-sport">Sport</label>
+          <select id="leg-sport">
+            <option value="">All sports</option>
+            <option value="Track">Track &amp; Field</option>
+            <option value="Baseball">Baseball</option>
+          </select>
         </div>
         <div class="field" style="flex:1;min-width:180px;">
           <label for="leg-search">Search event</label>
@@ -482,15 +533,16 @@
     <section class="panel">
       <div class="stat-row" id="leg-stats"></div>
       <div class="table-scroll">
-        <table>
+        <table id="leg-table">
           <thead>
             <tr>
-              <th>Date</th>
-              <th>From</th>
-              <th>To</th>
-              <th>Miles</th>
-              <th>Tolls</th>
-              <th>Event</th>
+              <th data-key="date">Date</th>
+              <th data-key="from">From</th>
+              <th data-key="to">To</th>
+              <th data-key="miles">Miles</th>
+              <th data-key="tollAmount">Tolls</th>
+              <th data-key="sport">Sport</th>
+              <th data-key="event">Event</th>
               <th></th>
             </tr>
           </thead>
@@ -500,6 +552,38 @@
     </section>
   </div><!-- /tab-travel -->
 
+  <div class="tab-page" id="tab-roles">
+    <section class="panel">
+      <h2>Role Counts</h2>
+      <div class="filters">
+        <div class="field">
+          <label for="role-sport">Sport</label>
+          <select id="role-sport">
+            <option value="Track">Track &amp; Field</option>
+            <option value="Baseball">Baseball</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="role-year">Year</label>
+          <select id="role-year"></select>
+        </div>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Role</th>
+              <th>Count</th>
+            </tr>
+          </thead>
+          <tbody id="role-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div><!-- /tab-roles -->
+
   <footer class="note">Data is stored in your local MySQL database via the server running on this computer.</footer>
 </div>
 
@@ -507,15 +591,17 @@
   <div class="modal">
     <h3 id="modal-title">Add gig</h3>
     <div class="form-grid">
-      <div><label>Sport</label>
+      <div><label>Sport *</label>
         <select id="m-sport">
           <option value="Track">Track &amp; Field</option>
           <option value="Baseball">Baseball</option>
         </select>
       </div>
-      <div><label>Date</label><input type="date" id="m-date"></div>
-      <div class="full"><label>Event</label><input type="text" id="m-event" placeholder="e.g. Souhegan High School or Bedford vs Laconia"></div>
-      <div><label>Level</label>
+      <div><label>Date *</label><input type="date" id="m-date"></div>
+      <div class="full" id="m-event-track-wrap"><label>Event *</label><input type="text" id="m-event-track" placeholder="e.g. Souhegan High School"></div>
+      <div id="m-home-wrap"><label>Home team *</label><input type="text" id="m-home" placeholder="e.g. Bedford"></div>
+      <div id="m-away-wrap"><label>Away team *</label><input type="text" id="m-away" placeholder="e.g. Laconia"></div>
+      <div><label>Level *</label>
         <select id="m-level"></select>
       </div>
       <div><label>Location</label>
@@ -535,11 +621,15 @@
       <div><label>Paid?</label>
         <select id="m-paid"><option value="true">Yes</option><option value="false">No</option></select>
       </div>
-      <div><label>Innings (baseball)</label><input type="number" step="0.1" id="m-innings"></div>
+      <div id="m-innings-wrap"><label>Innings</label><input type="number" step="0.1" id="m-innings"></div>
       <div><label>Tolls?</label>
         <select id="m-tolls"><option value="false">No</option><option value="true">Yes</option></select>
       </div>
       <div><label>Toll amount ($)</label><input type="number" step="0.01" id="m-tollamount"></div>
+      <div style="display:flex;align-items:center;gap:8px;padding-top:22px;">
+        <input type="checkbox" id="m-championship" style="width:18px;height:18px;">
+        <label for="m-championship" style="margin:0;cursor:pointer;">Championship / high-level meet</label>
+      </div>
       <div class="full"><label>Notes</label><input type="text" id="m-notes"></div>
     </div>
     <div class="modal-actions">
@@ -559,7 +649,14 @@
       </div>
       <div><label>Payment amount ($)</label><input type="number" step="0.01" id="pay-m-amount"></div>
       <div><label>Date paid</label><input type="date" id="pay-m-datepaid"></div>
-      <div><label>Check #</label><input type="text" id="pay-m-checkno" placeholder="e.g. 1040 or Arbiter"></div>
+      <div><label>Payment method</label>
+        <select id="pay-m-method">
+          <option value="Arbiter">Arbiter</option>
+          <option value="Check">Check</option>
+          <option value="Cash">Cash</option>
+        </select>
+      </div>
+      <div id="pay-m-ref-wrap"><label id="pay-m-ref-label">Transaction ID</label><input type="text" id="pay-m-ref" placeholder="e.g. 126264249"></div>
     </div>
     <div class="modal-actions">
       <button class="btn btn-ghost" id="pay-btn-cancel">Cancel</button>
@@ -621,6 +718,13 @@
         </datalist>
       </div>
       <div><label>Seller / Vendor</label><input type="text" id="exp-m-seller"></div>
+      <div><label>Sport</label>
+        <select id="exp-m-sport">
+          <option value="">Not sport-specific</option>
+          <option value="Track">Track &amp; Field</option>
+          <option value="Baseball">Baseball</option>
+        </select>
+      </div>
       <div class="full"><label>Related event</label><input type="text" id="exp-m-event"></div>
       <div class="full"><label>Notes</label><input type="text" id="exp-m-notes"></div>
     </div>
@@ -640,6 +744,13 @@
       <div><label>Miles</label><input type="number" step="0.1" id="leg-m-miles"></div>
       <div><label>From</label><input type="text" id="leg-m-from"></div>
       <div><label>To</label><input type="text" id="leg-m-to"></div>
+      <div><label>Sport</label>
+        <select id="leg-m-sport">
+          <option value="">Not sport-specific</option>
+          <option value="Track">Track &amp; Field</option>
+          <option value="Baseball">Baseball</option>
+        </select>
+      </div>
       <div><label>Toll amount ($)</label><input type="number" step="0.01" id="leg-m-tollamount"></div>
       <div><label>Related event</label><input type="text" id="leg-m-event"></div>
     </div>
@@ -722,6 +833,7 @@ async function loadData(){
   renderLocations();
   renderExpenses();
   renderTravelLegs();
+  renderRoles();
 }
 
 
@@ -745,9 +857,11 @@ function populateFilterOptions(){
   if(levels.includes(prevLevel)) levelSel.value = prevLevel;
 }
 
-function getRelativeCutoff(){
-  const n = parseInt(document.getElementById('f-relative-n').value);
-  const unit = document.getElementById('f-relative-unit').value;
+function getRelativeCutoff(nId, unitId){
+  nId = nId || 'f-relative-n';
+  unitId = unitId || 'f-relative-unit';
+  const n = parseInt(document.getElementById(nId).value);
+  const unit = document.getElementById(unitId).value;
   if(!n || n <= 0) return null;
   const d = new Date();
   if(unit==='days') d.setDate(d.getDate() - n);
@@ -762,8 +876,12 @@ function getFiltered(){
   const level = document.getElementById('f-level').value;
   const paid = document.getElementById('f-paid').value;
   const search = document.getElementById('f-search').value.trim().toLowerCase();
+  const championshipOnly = document.getElementById('f-championship').checked;
   const cutoff = getRelativeCutoff();
 
+  // Year and cutoff can never both be set at once (see the mutual-exclusion
+  // listeners below), but the guards stay as-written since it's harmless
+  // and protects against any future code path that sets both.
   return gigs.filter(g=>{
     if(year && (!g.date || g.date.slice(0,4)!==year)) return false;
     if(cutoff && (!g.date || g.date < cutoff)) return false;
@@ -771,6 +889,7 @@ function getFiltered(){
     if(level && g.level!==level) return false;
     if(paid==='paid' && !g.paid) return false;
     if(paid==='unpaid' && g.paid) return false;
+    if(championshipOnly && !g.championship) return false;
     if(search){
       const hay = `${g.event||''} ${g.location||''}`.toLowerCase();
       if(!hay.includes(search)) return false;
@@ -853,6 +972,7 @@ function renderTable(filtered){
     let av = a[sortKey], bv = b[sortKey];
     if(sortKey==='amount' || sortKey==='mileage'){ av = av||0; bv = bv||0; return (av-bv)*sortDir; }
     if(sortKey==='paid'){ return ((a.paid===b.paid)?0:(a.paid? -1:1))*sortDir; }
+    if(sortKey==='championship'){ return ((a.championship===b.championship)?0:(a.championship? -1:1))*sortDir; }
     av = (av||'').toString(); bv=(bv||'').toString();
     return av.localeCompare(bv)*sortDir;
   });
@@ -860,7 +980,7 @@ function renderTable(filtered){
   document.getElementById('row-count').textContent = rows.length;
   const tbody = document.getElementById('tbody');
   if(rows.length===0){
-    tbody.innerHTML = `<tr><td colspan="10" class="empty-note">No gigs match these filters.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="11" class="empty-note">No gigs match these filters.</td></tr>`;
     return;
   }
   tbody.innerHTML = rows.map(g=>`
@@ -874,6 +994,7 @@ function renderTable(filtered){
       <td class="${g.paid?'paid-yes':'paid-no'}">${g.paid?'Yes':'No'}</td>
       <td>${fmtMoney(g.amount)}</td>
       <td>${g.mileage||0}</td>
+      <td>${g.championship?'★':''}</td>
       <td class="row-actions"><button data-edit="${g.id}">Edit</button></td>
     </tr>
   `).join('');
@@ -971,6 +1092,41 @@ function updateRolesUIForSport(sport, currentRoles){
   }
 }
 
+// Splits a stored "Home vs Away" event string into its two teams.
+// Falls back to putting the whole string in Home if it doesn't match
+// that pattern (e.g. older/irregular entries) so no text is silently lost.
+function splitHomeAway(eventStr){
+  const m = (eventStr||'').match(/^(.*?)\s+vs\.?\s+(.*)$/i);
+  if(m) return {home: m[1].trim(), away: m[2].trim()};
+  return {home: eventStr||'', away: ''};
+}
+
+function updateEventFieldsForSport(sport, eventStr){
+  if(sport === 'Baseball'){
+    document.getElementById('m-event-track-wrap').classList.add('hidden');
+    document.getElementById('m-home-wrap').classList.remove('hidden');
+    document.getElementById('m-away-wrap').classList.remove('hidden');
+    const {home, away} = splitHomeAway(eventStr);
+    document.getElementById('m-home').value = home;
+    document.getElementById('m-away').value = away;
+  } else {
+    document.getElementById('m-home-wrap').classList.add('hidden');
+    document.getElementById('m-away-wrap').classList.add('hidden');
+    document.getElementById('m-event-track-wrap').classList.remove('hidden');
+    document.getElementById('m-event-track').value = eventStr || '';
+  }
+}
+
+function updateInningsFieldForSport(sport){
+  const wrap = document.getElementById('m-innings-wrap');
+  if(sport === 'Baseball'){
+    wrap.classList.remove('hidden');
+  } else {
+    wrap.classList.add('hidden');
+    document.getElementById('m-innings').value = ''; // don't carry a stale innings value onto a Track gig
+  }
+}
+
 document.getElementById('m-roles-toggle').addEventListener('click', (e)=>{
   e.stopPropagation();
   document.getElementById('m-roles-panel').classList.toggle('open');
@@ -991,14 +1147,16 @@ function openModal(id){
   populateLocSelect(document.getElementById('m-sport').value, g ? g.location : '');
   populateLevelSelect(document.getElementById('m-sport').value, g ? g.level : '');
   updateRolesUIForSport(document.getElementById('m-sport').value, g ? g.roles : []);
+  updateEventFieldsForSport(document.getElementById('m-sport').value, g ? g.event : '');
+  updateInningsFieldForSport(document.getElementById('m-sport').value);
   document.getElementById('m-date').value = g ? (g.date||'') : '';
-  document.getElementById('m-event').value = g ? (g.event||'') : '';
   document.getElementById('m-amount').value = g ? (g.amount||0) : '';
   document.getElementById('m-mileage').value = g ? (g.mileage||0) : '';
   document.getElementById('m-paid').value = g ? String(!!g.paid) : 'false';
   document.getElementById('m-innings').value = g && g.innings!=null ? g.innings : '';
   document.getElementById('m-tolls').value = g ? String(!!g.tolls) : 'false';
   document.getElementById('m-tollamount').value = g ? (g.tollAmount||0) : '';
+  document.getElementById('m-championship').checked = g ? !!g.championship : false;
   document.getElementById('m-notes').value = g ? (g.notes||'') : '';
   document.getElementById('btn-delete').style.display = g ? 'inline-block' : 'none';
   document.getElementById('modal-overlay').classList.add('open');
@@ -1009,6 +1167,8 @@ document.getElementById('m-sport').addEventListener('change', ()=>{
   populateLocSelect(sport, '');
   populateLevelSelect(sport, '');
   updateRolesUIForSport(sport, []);
+  updateEventFieldsForSport(sport, '');
+  updateInningsFieldForSport(sport);
 });
 
 document.getElementById('m-location').addEventListener('change', ()=>{
@@ -1033,10 +1193,18 @@ async function saveModal(){
   const roles = sport === 'Baseball'
     ? (document.getElementById('m-roles-baseball').value ? [document.getElementById('m-roles-baseball').value] : [])
     : currentRoleSelection.slice();
+  let eventStr;
+  if(sport === 'Baseball'){
+    const home = document.getElementById('m-home').value.trim();
+    const away = document.getElementById('m-away').value.trim();
+    eventStr = (home && away) ? `${home} vs ${away}` : (home || away);
+  } else {
+    eventStr = document.getElementById('m-event-track').value.trim();
+  }
   const payload = {
     sport: sport,
     date: document.getElementById('m-date').value || null,
-    event: document.getElementById('m-event').value.trim(),
+    event: eventStr,
     level: document.getElementById('m-level').value || null,
     location: document.getElementById('m-location').value || null,
     roles: roles,
@@ -1050,12 +1218,21 @@ async function saveModal(){
     innings: document.getElementById('m-innings').value === '' ? null : parseFloat(document.getElementById('m-innings').value),
     tolls: document.getElementById('m-tolls').value === 'true',
     tollAmount: parseFloat(document.getElementById('m-tollamount').value) || 0,
+    championship: document.getElementById('m-championship').checked,
     notes: document.getElementById('m-notes').value.trim() || null
   };
-  if(!payload.event){ toast('Event name is required'); return; }
-
-
-  try{
+  if(!payload.date){
+    toast('Date is required');
+    return;
+  }
+  if(!payload.level){
+    toast('Level is required');
+    return;
+  }
+  if(!payload.event){
+    toast(sport === 'Baseball' ? 'Home and Away team are required' : 'Event is required');
+    return;
+  }  try{
     if(editingId){
       const res = await fetch('/api/gigs/' + encodeURIComponent(editingId), {
         method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)
@@ -1096,10 +1273,10 @@ async function deleteGig(){
 
 function exportCSV(){
   const filtered = getFiltered();
-  const headers = ['Date','Sport','Event','Level','Location','Roles','Paid','Amount','Mileage','Tolls','TollAmount','CheckNo','DatePaid','Innings','Notes'];
+  const headers = ['Date','Sport','Event','Level','Location','Roles','Paid','Amount','Mileage','Tolls','TollAmount','CheckNo','DatePaid','Innings','Championship','Notes'];
   const lines = [headers.join(',')];
   filtered.forEach(g=>{
-    const row = [g.date, g.sport, g.event, g.level, g.location, (g.roles||[]).join(' | '), g.paid?'Yes':'No', g.amount, g.mileage, g.tolls?'Yes':'No', g.tollAmount, g.checkNo, g.datePaid, g.innings, g.notes]
+    const row = [g.date, g.sport, g.event, g.level, g.location, (g.roles||[]).join(' | '), g.paid?'Yes':'No', g.amount, g.mileage, g.tolls?'Yes':'No', g.tollAmount, g.checkNo, g.datePaid, g.innings, g.championship?'Yes':'No', g.notes]
       .map(v=>`"${(v===null||v===undefined?'':v).toString().replace(/"/g,'""')}"`);
     lines.push(row.join(','));
   });
@@ -1112,10 +1289,10 @@ function exportCSV(){
 
 function exportResumeCSV(){
   const filtered = getFiltered();
-  const headers = ['Date','Event','Level','Roles'];
+  const headers = ['Date','Event','Level','Roles','Championship'];
   const lines = [headers.join(',')];
   filtered.forEach(g=>{
-    const row = [g.date, g.event, g.level, (g.roles||[]).join(' | ')]
+    const row = [g.date, g.event, g.level, (g.roles||[]).join(' | '), g.championship?'Yes':'No']
       .map(v=>`"${(v===null||v===undefined?'':v).toString().replace(/"/g,'""')}"`);
     lines.push(row.join(','));
   });
@@ -1133,13 +1310,31 @@ function closeExportModal(){
   document.getElementById('export-modal-overlay').classList.remove('open');
 }
 
-document.getElementById('f-year').addEventListener('change', render);
-document.getElementById('f-relative-n').addEventListener('input', render);
-document.getElementById('f-relative-unit').addEventListener('change', render);
+document.getElementById('f-year').addEventListener('change', ()=>{
+  // Year and "Last N" are mutually exclusive -- picking one clears the other
+  // so they can never silently combine and narrow results unexpectedly.
+  if(document.getElementById('f-year').value){
+    document.getElementById('f-relative-n').value='';
+  }
+  render();
+});
+document.getElementById('f-relative-n').addEventListener('input', ()=>{
+  if(document.getElementById('f-relative-n').value){
+    document.getElementById('f-year').value='';
+  }
+  render();
+});
+document.getElementById('f-relative-unit').addEventListener('change', ()=>{
+  if(document.getElementById('f-relative-n').value){
+    document.getElementById('f-year').value='';
+  }
+  render();
+});
 document.getElementById('f-sport').addEventListener('change', render);
 document.getElementById('f-level').addEventListener('change', render);
 document.getElementById('f-paid').addEventListener('change', render);
 document.getElementById('f-search').addEventListener('input', render);
+document.getElementById('f-championship').addEventListener('change', render);
 document.getElementById('btn-reset').addEventListener('click', ()=>{
   document.getElementById('f-year').value='';
   document.getElementById('f-relative-n').value='';
@@ -1148,6 +1343,7 @@ document.getElementById('btn-reset').addEventListener('click', ()=>{
   document.getElementById('f-level').value='';
   document.getElementById('f-paid').value='';
   document.getElementById('f-search').value='';
+  document.getElementById('f-championship').checked = false;
   render();
 });
 document.getElementById('btn-add').addEventListener('click', ()=>openModal(null));
@@ -1168,6 +1364,36 @@ function fillPayAmountFromSelectedGig(){
   document.getElementById('pay-m-amount').value = g ? (g.amount||0) : '';
 }
 
+function defaultMethodForSport(sport){
+  return sport === 'Baseball' ? 'Arbiter' : 'Check';
+}
+
+function setDefaultPayMethodFromSelectedGig(){
+  const id = document.getElementById('pay-m-gig').value;
+  const g = gigs.find(x=>x.id===id);
+  document.getElementById('pay-m-method').value = defaultMethodForSport(g ? g.sport : 'Track');
+  updatePayMethodUI();
+}
+
+function updatePayMethodUI(){
+  const method = document.getElementById('pay-m-method').value;
+  const wrap = document.getElementById('pay-m-ref-wrap');
+  const label = document.getElementById('pay-m-ref-label');
+  const input = document.getElementById('pay-m-ref');
+  if(method === 'Cash'){
+    wrap.classList.add('hidden');
+    input.value = '';
+  } else if(method === 'Arbiter'){
+    wrap.classList.remove('hidden');
+    label.textContent = 'Transaction ID';
+    input.placeholder = 'e.g. 126264249';
+  } else { // Check
+    wrap.classList.remove('hidden');
+    label.textContent = 'Check #';
+    input.placeholder = 'e.g. 1040';
+  }
+}
+
 function openPayModal(){
   const unpaid = gigs.filter(g=>!g.paid).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
   if(unpaid.length===0){
@@ -1181,7 +1407,8 @@ function openPayModal(){
   sel.value = unpaid[0].id;
   fillPayAmountFromSelectedGig();
   document.getElementById('pay-m-datepaid').value = '';
-  document.getElementById('pay-m-checkno').value = '';
+  document.getElementById('pay-m-ref').value = '';
+  setDefaultPayMethodFromSelectedGig();
   document.getElementById('pay-modal-overlay').classList.add('open');
 }
 
@@ -1195,12 +1422,23 @@ async function savePayModal(){
   if(!g){ toast('Select a gig'); return; }
   const amount = parseFloat(document.getElementById('pay-m-amount').value);
   if(isNaN(amount)){ toast('Enter a payment amount'); return; }
+  const method = document.getElementById('pay-m-method').value;
+  const ref = document.getElementById('pay-m-ref').value.trim();
+  let checkNo;
+  if(method === 'Cash'){
+    checkNo = 'Cash';
+  } else if(method === 'Arbiter'){
+    if(!ref){ toast('Enter the Arbiter transaction ID'); return; }
+    checkNo = `Arbiter - ${ref}`;
+  } else { // Check
+    checkNo = ref || null;
+  }
   const payload = {
     ...g,
     amount: amount,
     paid: true,
     datePaid: document.getElementById('pay-m-datepaid').value || null,
-    checkNo: document.getElementById('pay-m-checkno').value.trim() || null
+    checkNo: checkNo
   };
   try{
     const res = await fetch('/api/gigs/' + encodeURIComponent(id), {
@@ -1219,12 +1457,17 @@ async function savePayModal(){
 }
 
 document.getElementById('btn-pay-add').addEventListener('click', openPayModal);
-document.getElementById('pay-m-gig').addEventListener('change', fillPayAmountFromSelectedGig);
+document.getElementById('pay-m-gig').addEventListener('change', ()=>{
+  fillPayAmountFromSelectedGig();
+  document.getElementById('pay-m-ref').value = '';
+  setDefaultPayMethodFromSelectedGig();
+});
+document.getElementById('pay-m-method').addEventListener('change', updatePayMethodUI);
 document.getElementById('pay-btn-cancel').addEventListener('click', closePayModal);
 document.getElementById('pay-btn-save').addEventListener('click', savePayModal);
 document.getElementById('pay-modal-overlay').addEventListener('click', (e)=>{ if(e.target.id==='pay-modal-overlay') closePayModal(); });
 
-document.querySelectorAll('thead th[data-key]').forEach(th=>{
+document.querySelectorAll('#gigs-table thead th[data-key]').forEach(th=>{
   th.addEventListener('click', ()=>{
     const key = th.getAttribute('data-key');
     if(sortKey===key){ sortDir *= -1; } else { sortKey = key; sortDir = 1; }
@@ -1243,6 +1486,7 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
     if(tab==='locations') renderLocations();
     if(tab==='expenses') renderExpenses();
     if(tab==='travel') renderTravelLegs();
+    if(tab==='roles') renderRoles();
   });
 });
 
@@ -1285,6 +1529,9 @@ function renderLocVisitsChart(sport, year, counts){
   });
 }
 
+let locSortKey = 'visits';
+let locSortDir = -1; // most-visited first by default, matching prior fixed behavior
+
 function renderLocations(){
   populateLocYearOptions();
   const sport = document.getElementById('loc-sport').value;
@@ -1292,9 +1539,16 @@ function renderLocations(){
   const counts = getLocationVisitCounts(sport, year);
   renderLocVisitsChart(sport, year, counts);
 
+  const numericKeys = ['visits','mileage','tollAmount'];
   const rows = locations.filter(l=>l.sport===sport)
     .map(l=>({...l, visits: counts[l.name]||0}))
-    .sort((a,b)=> b.visits - a.visits || a.name.localeCompare(b.name));
+    .sort((a,b)=>{
+      let av = a[locSortKey], bv = b[locSortKey];
+      if(locSortKey==='tolls'){ return ((a.tolls===b.tolls)?0:(a.tolls? -1:1))*locSortDir; }
+      if(numericKeys.includes(locSortKey)){ av = av||0; bv = bv||0; return (av-bv)*locSortDir; }
+      av = (av||'').toString(); bv = (bv||'').toString();
+      return av.localeCompare(bv)*locSortDir;
+    });
   const tbody = document.getElementById('loc-tbody');
   if(rows.length===0){
     tbody.innerHTML = `<tr><td colspan="6" class="empty-note">No saved locations for ${sport} yet.</td></tr>`;
@@ -1314,6 +1568,14 @@ function renderLocations(){
     btn.addEventListener('click', ()=>openLocModal(btn.getAttribute('data-loc-edit')));
   });
 }
+
+document.querySelectorAll('#loc-table thead th[data-key]').forEach(th=>{
+  th.addEventListener('click', ()=>{
+    const key = th.getAttribute('data-key');
+    if(locSortKey===key){ locSortDir *= -1; } else { locSortKey = key; locSortDir = 1; }
+    renderLocations();
+  });
+});
 
 function openLocModal(id){
   editingLocId = id || null;
@@ -1409,36 +1671,88 @@ function getMileageRate(dateStr){
   return MILEAGE_RATES[2026]; // fallback to latest known rate until this table is updated
 }
 
-function getGigMileageExpenses(year){
+// Renders the on-screen reference table directly from MILEAGE_RATES, so the
+// display can never drift out of sync with the rate actually used in
+// calculations above -- updating MILEAGE_RATES each December is the only
+// thing that needs to happen.
+let rateSortKey = 'year';
+let rateSortDir = -1; // newest year first by default, matching prior fixed behavior
+
+function renderMileageRateTable(){
+  const tbody = document.getElementById('mileage-rate-tbody');
+  // 2022 has a split rate (no single number), so use its average for sort
+  // purposes only -- the displayed text still shows both halves.
+  const rows = Object.keys(MILEAGE_RATES).map(y=>({
+    year: Number(y),
+    rate: y==='2022' ? 0.605 : MILEAGE_RATES[y]
+  }));
+  rows.sort((a,b)=>{
+    let av = a[rateSortKey], bv = b[rateSortKey];
+    av = av==null ? 0 : av; bv = bv==null ? 0 : bv;
+    return (av-bv)*rateSortDir;
+  });
+  tbody.innerHTML = rows.map(({year:y})=>{
+    if(y === 2022){
+      return `<tr><td>2022</td><td>$0.585 (Jan&ndash;Jun) / $0.625 (Jul&ndash;Dec)</td></tr>`;
+    }
+    const rate = MILEAGE_RATES[y];
+    return `<tr><td>${y}</td><td>${rate!=null ? '$'+rate.toFixed(3).replace(/0$/,'') : '&mdash;'}</td></tr>`;
+  }).join('');
+}
+
+document.querySelectorAll('#mileage-rate-table thead th[data-key]').forEach(th=>{
+  th.addEventListener('click', ()=>{
+    const key = th.getAttribute('data-key');
+    if(rateSortKey===key){ rateSortDir *= -1; } else { rateSortKey = key; rateSortDir = 1; }
+    renderMileageRateTable();
+  });
+});
+
+function getGigMileageExpenses(year, cutoff, sport){
   return gigs
     .filter(g => !year || (g.date && g.date.slice(0,4)===year))
+    .filter(g => !cutoff || (g.date && g.date >= cutoff))
+    .filter(g => !sport || g.sport===sport)
     .map(g=>{
       const rate = getMileageRate(g.date);
       const miles = 2 * (g.mileage||0);
       const mileageCost = miles * rate;
       const tollCost = 2 * (g.tollAmount||0);
-      return { date: g.date, source: 'Gig', label: g.event || '(no event)', miles, rate, mileageCost, tollCost, total: mileageCost + tollCost };
+      return { date: g.date, source: 'Gig', label: g.event || '(no event)', sport: g.sport||'', miles, rate, mileageCost, tollCost, total: mileageCost + tollCost };
     })
     .filter(r => r.total > 0.004);
 }
 
-function getLegMileageExpenses(year){
+function getLegMileageExpenses(year, cutoff, sport){
   return travelLegs
     .filter(g => !year || String(g.year)===year)
+    .filter(g => !cutoff || (g.date && g.date >= cutoff))
+    .filter(g => !sport || g.sport===sport)
     .map(g=>{
       const rate = getMileageRate(g.date);
       const miles = g.miles||0;
       const mileageCost = miles * rate;
       const tollCost = g.tollAmount||0;
-      return { date: g.date, source: 'Travel leg', label: `${g.from||''} → ${g.to||''}`, miles, rate, mileageCost, tollCost, total: mileageCost + tollCost };
+      return { date: g.date, source: 'Travel leg', label: `${g.from||''} → ${g.to||''}`, sport: g.sport||'', miles, rate, mileageCost, tollCost, total: mileageCost + tollCost };
     })
     .filter(r => r.total > 0.004);
 }
 
+let mileageSortKey = 'date';
+let mileageSortDir = 1; // oldest to newest by default, matching prior fixed behavior
+
 function renderMileageExpenses(year){
-  const gigRows = getGigMileageExpenses(year);
-  const legRows = getLegMileageExpenses(year);
-  const rows = gigRows.concat(legRows).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const cutoff = getRelativeCutoff('exp-relative-n', 'exp-relative-unit');
+  const sport = document.getElementById('exp-sport').value;
+  const gigRows = getGigMileageExpenses(year, cutoff, sport);
+  const legRows = getLegMileageExpenses(year, cutoff, sport);
+  const numericKeys = ['miles','rate','mileageCost','tollCost','total'];
+  const rows = gigRows.concat(legRows).sort((a,b)=>{
+    let av = a[mileageSortKey], bv = b[mileageSortKey];
+    if(numericKeys.includes(mileageSortKey)){ av = av||0; bv = bv||0; return (av-bv)*mileageSortDir; }
+    av = (av||'').toString(); bv = (bv||'').toString();
+    return av.localeCompare(bv)*mileageSortDir;
+  });
   const gigTotal = gigRows.reduce((s,r)=>s+r.total,0);
   const legTotal = legRows.reduce((s,r)=>s+r.total,0);
 
@@ -1449,7 +1763,7 @@ function renderMileageExpenses(year){
   `;
   const tbody = document.getElementById('mileage-tbody');
   if(rows.length===0){
-    tbody.innerHTML = `<tr><td colspan="8" class="empty-note">No mileage to show for these filters.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="9" class="empty-note">No mileage to show for these filters.</td></tr>`;
     return gigTotal + legTotal;
   }
   tbody.innerHTML = rows.map(r=>`
@@ -1457,6 +1771,7 @@ function renderMileageExpenses(year){
       <td>${r.date||''}</td>
       <td>${r.source}</td>
       <td>${r.label}</td>
+      <td>${r.sport||''}</td>
       <td>${r.miles.toFixed(1)}</td>
       <td>${(r.rate*100).toFixed(1)}&cent;</td>
       <td>${fmtMoney(r.mileageCost)}</td>
@@ -1466,6 +1781,14 @@ function renderMileageExpenses(year){
   `).join('');
   return gigTotal + legTotal;
 }
+
+document.querySelectorAll('#mileage-table thead th[data-key]').forEach(th=>{
+  th.addEventListener('click', ()=>{
+    const key = th.getAttribute('data-key');
+    if(mileageSortKey===key){ mileageSortDir *= -1; } else { mileageSortKey = key; mileageSortDir = 1; }
+    renderMileageExpenses(document.getElementById('exp-year').value);
+  });
+});
 
 const KNOWN_EXPENSE_CATEGORIES = ['Dues', 'Food', 'Gear', 'Lodging', 'Travel'];
 function normalizeCategory(cat){
@@ -1603,18 +1926,31 @@ function populateExpFilterOptions(){
 function getFilteredExpenses(){
   const year = document.getElementById('exp-year').value;
   const category = document.getElementById('exp-category').value;
+  const sport = document.getElementById('exp-sport').value;
+  const cutoff = getRelativeCutoff('exp-relative-n', 'exp-relative-unit');
   return expenses.filter(e=>{
     if(year && String(e.year)!==year) return false;
+    if(cutoff && (!e.date || e.date < cutoff)) return false;
     if(category && e.category!==category) return false;
+    if(sport && e.sport!==sport) return false;
     return true;
   });
 }
 
+let expSortKey = 'date';
+let expSortDir = 1; // ascending (oldest to newest) by default, matching prior fixed behavior
+
 function renderExpenses(){
   renderIncomeExpenseChart();
   populateExpFilterOptions();
+  renderMileageRateTable();
   const year = document.getElementById('exp-year').value;
-  const rows = getFilteredExpenses().slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const rows = getFilteredExpenses().slice().sort((a,b)=>{
+    let av = a[expSortKey], bv = b[expSortKey];
+    if(expSortKey==='amount'){ av = av||0; bv = bv||0; return (av-bv)*expSortDir; }
+    av = (av||'').toString(); bv = (bv||'').toString();
+    return av.localeCompare(bv)*expSortDir;
+  });
   const total = rows.reduce((s,e)=>s+(e.amount||0),0);
   const mileageTotal = renderMileageExpenses(year);
   document.getElementById('exp-stats').innerHTML = `
@@ -1625,7 +1961,7 @@ function renderExpenses(){
   `;
   const tbody = document.getElementById('exp-tbody');
   if(rows.length===0){
-    tbody.innerHTML = `<tr><td colspan="7" class="empty-note">No expenses match these filters.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="8" class="empty-note">No expenses match these filters.</td></tr>`;
     return;
   }
   tbody.innerHTML = rows.map(e=>`
@@ -1635,6 +1971,7 @@ function renderExpenses(){
       <td>${e.category||''}</td>
       <td>${fmtMoney(e.amount)}</td>
       <td>${e.seller||''}</td>
+      <td>${e.sport||''}</td>
       <td>${e.event||''}</td>
       <td class="row-actions"><button data-exp-edit="${e.id}">Edit</button></td>
     </tr>
@@ -1643,6 +1980,14 @@ function renderExpenses(){
     btn.addEventListener('click', ()=>openExpModal(btn.getAttribute('data-exp-edit')));
   });
 }
+
+document.querySelectorAll('#exp-table thead th[data-key]').forEach(th=>{
+  th.addEventListener('click', ()=>{
+    const key = th.getAttribute('data-key');
+    if(expSortKey===key){ expSortDir *= -1; } else { expSortKey = key; expSortDir = 1; }
+    renderExpenses();
+  });
+});
 
 function openExpModal(id){
   editingExpId = id || null;
@@ -1653,6 +1998,7 @@ function openExpModal(id){
   document.getElementById('exp-m-description').value = e ? (e.description||'') : '';
   document.getElementById('exp-m-category').value = e ? (e.category||'') : '';
   document.getElementById('exp-m-seller').value = e ? (e.seller||'') : '';
+  document.getElementById('exp-m-sport').value = e ? (e.sport||'') : '';
   document.getElementById('exp-m-event').value = e ? (e.event||'') : '';
   document.getElementById('exp-m-notes').value = e ? (e.notes||'') : '';
   document.getElementById('exp-btn-delete').style.display = e ? 'inline-block' : 'none';
@@ -1673,6 +2019,7 @@ async function saveExpModal(){
     description: document.getElementById('exp-m-description').value.trim(),
     category: document.getElementById('exp-m-category').value.trim() || null,
     seller: document.getElementById('exp-m-seller').value.trim() || null,
+    sport: document.getElementById('exp-m-sport').value || null,
     event: document.getElementById('exp-m-event').value.trim() || null,
     notes: document.getElementById('exp-m-notes').value.trim() || null
   };
@@ -1718,10 +2065,10 @@ async function deleteExp(){
 
 function exportExpensesCSV(){
   const rows = getFilteredExpenses();
-  const headers = ['Date','Description','Category','Amount','Seller','Event','Year','Notes'];
+  const headers = ['Date','Description','Category','Amount','Seller','Sport','Event','Year','Notes'];
   const lines = [headers.join(',')];
   rows.forEach(e=>{
-    const row = [e.date, e.description, e.category, e.amount, e.seller, e.event, e.year, e.notes]
+    const row = [e.date, e.description, e.category, e.amount, e.seller, e.sport, e.event, e.year, e.notes]
       .map(v=>`"${(v===null||v===undefined?'':v).toString().replace(/"/g,'""')}"`);
     lines.push(row.join(','));
   });
@@ -1732,11 +2079,32 @@ function exportExpensesCSV(){
   a.click();
 }
 
-document.getElementById('exp-year').addEventListener('change', renderExpenses);
+document.getElementById('exp-year').addEventListener('change', ()=>{
+  if(document.getElementById('exp-year').value){
+    document.getElementById('exp-relative-n').value='';
+  }
+  renderExpenses();
+});
+document.getElementById('exp-relative-n').addEventListener('input', ()=>{
+  if(document.getElementById('exp-relative-n').value){
+    document.getElementById('exp-year').value='';
+  }
+  renderExpenses();
+});
+document.getElementById('exp-relative-unit').addEventListener('change', ()=>{
+  if(document.getElementById('exp-relative-n').value){
+    document.getElementById('exp-year').value='';
+  }
+  renderExpenses();
+});
 document.getElementById('exp-category').addEventListener('change', renderExpenses);
+document.getElementById('exp-sport').addEventListener('change', renderExpenses);
 document.getElementById('btn-exp-reset').addEventListener('click', ()=>{
   document.getElementById('exp-year').value='';
+  document.getElementById('exp-relative-n').value='';
+  document.getElementById('exp-relative-unit').value='months';
   document.getElementById('exp-category').value='';
+  document.getElementById('exp-sport').value='';
   renderExpenses();
 });
 document.getElementById('btn-exp-add').addEventListener('click', ()=>openExpModal(null));
@@ -1757,17 +2125,28 @@ function populateLegFilterOptions(){
 
 function getFilteredLegs(){
   const year = document.getElementById('leg-year').value;
+  const sport = document.getElementById('leg-sport').value;
   const search = document.getElementById('leg-search').value.trim().toLowerCase();
   return travelLegs.filter(g=>{
     if(year && String(g.year)!==year) return false;
+    if(sport && g.sport!==sport) return false;
     if(search && !((g.event||'').toLowerCase().includes(search))) return false;
     return true;
   });
 }
 
+let legSortKey = 'date';
+let legSortDir = 1; // oldest to newest by default, matching prior fixed behavior
+
 function renderTravelLegs(){
   populateLegFilterOptions();
-  const rows = getFilteredLegs().slice().sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const numericKeys = ['miles','tollAmount'];
+  const rows = getFilteredLegs().slice().sort((a,b)=>{
+    let av = a[legSortKey], bv = b[legSortKey];
+    if(numericKeys.includes(legSortKey)){ av = av||0; bv = bv||0; return (av-bv)*legSortDir; }
+    av = (av||'').toString(); bv = (bv||'').toString();
+    return av.localeCompare(bv)*legSortDir;
+  });
   const totalMiles = rows.reduce((s,g)=>s+(g.miles||0),0);
   const totalTolls = rows.reduce((s,g)=>s+(g.tollAmount||0),0);
   document.getElementById('leg-stats').innerHTML = `
@@ -1777,7 +2156,7 @@ function renderTravelLegs(){
   `;
   const tbody = document.getElementById('leg-tbody');
   if(rows.length===0){
-    tbody.innerHTML = `<tr><td colspan="7" class="empty-note">No travel legs match these filters.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="8" class="empty-note">No travel legs match these filters.</td></tr>`;
     return;
   }
   tbody.innerHTML = rows.map(g=>`
@@ -1787,6 +2166,7 @@ function renderTravelLegs(){
       <td>${g.to||''}</td>
       <td>${g.miles||0}</td>
       <td>${fmtMoney(g.tollAmount)}</td>
+      <td>${g.sport||''}</td>
       <td>${g.event||''}</td>
       <td class="row-actions"><button data-leg-edit="${g.id}">Edit</button></td>
     </tr>
@@ -1796,6 +2176,14 @@ function renderTravelLegs(){
   });
 }
 
+document.querySelectorAll('#leg-table thead th[data-key]').forEach(th=>{
+  th.addEventListener('click', ()=>{
+    const key = th.getAttribute('data-key');
+    if(legSortKey===key){ legSortDir *= -1; } else { legSortKey = key; legSortDir = 1; }
+    renderTravelLegs();
+  });
+});
+
 function openLegModal(id){
   editingLegId = id || null;
   const g = id ? travelLegs.find(x=>String(x.id)===String(id)) : null;
@@ -1804,6 +2192,7 @@ function openLegModal(id){
   document.getElementById('leg-m-miles').value = g ? (g.miles||0) : '';
   document.getElementById('leg-m-from').value = g ? (g.from||'') : '';
   document.getElementById('leg-m-to').value = g ? (g.to||'') : '';
+  document.getElementById('leg-m-sport').value = g ? (g.sport||'') : '';
   document.getElementById('leg-m-tollamount').value = g ? (g.tollAmount||0) : '';
   document.getElementById('leg-m-event').value = g ? (g.event||'') : '';
   document.getElementById('leg-btn-delete').style.display = g ? 'inline-block' : 'none';
@@ -1823,6 +2212,7 @@ async function saveLegModal(){
     miles: parseFloat(document.getElementById('leg-m-miles').value) || 0,
     from: document.getElementById('leg-m-from').value.trim(),
     to: document.getElementById('leg-m-to').value.trim(),
+    sport: document.getElementById('leg-m-sport').value || null,
     tollAmount: parseFloat(document.getElementById('leg-m-tollamount').value) || 0,
     event: document.getElementById('leg-m-event').value.trim() || null
   };
@@ -1868,10 +2258,10 @@ async function deleteLeg(){
 
 function exportLegsCSV(){
   const rows = getFilteredLegs();
-  const headers = ['Date','From','To','Miles','TollAmount','Event','Year'];
+  const headers = ['Date','From','To','Miles','TollAmount','Sport','Event','Year'];
   const lines = [headers.join(',')];
   rows.forEach(g=>{
-    const row = [g.date, g.from, g.to, g.miles, g.tollAmount, g.event, g.year]
+    const row = [g.date, g.from, g.to, g.miles, g.tollAmount, g.sport, g.event, g.year]
       .map(v=>`"${(v===null||v===undefined?'':v).toString().replace(/"/g,'""')}"`);
     lines.push(row.join(','));
   });
@@ -1883,9 +2273,11 @@ function exportLegsCSV(){
 }
 
 document.getElementById('leg-year').addEventListener('change', renderTravelLegs);
+document.getElementById('leg-sport').addEventListener('change', renderTravelLegs);
 document.getElementById('leg-search').addEventListener('input', renderTravelLegs);
 document.getElementById('btn-leg-reset').addEventListener('click', ()=>{
   document.getElementById('leg-year').value='';
+  document.getElementById('leg-sport').value='';
   document.getElementById('leg-search').value='';
   renderTravelLegs();
 });
@@ -1895,6 +2287,50 @@ document.getElementById('leg-btn-save').addEventListener('click', saveLegModal);
 document.getElementById('leg-btn-delete').addEventListener('click', deleteLeg);
 document.getElementById('btn-leg-export').addEventListener('click', exportLegsCSV);
 document.getElementById('leg-modal-overlay').addEventListener('click', (e)=>{ if(e.target.id==='leg-modal-overlay') closeLegModal(); });
+
+/* ---------- Roles ---------- */
+function populateRoleYearOptions(){
+  const years = uniqueSorted(gigs.map(g => g.date ? g.date.slice(0,4) : null)).sort((a,b)=>b-a);
+  const yearSel = document.getElementById('role-year');
+  const prevYear = yearSel.value;
+  yearSel.innerHTML = '<option value="">All years</option>' + years.map(y=>`<option value="${y}">${y}</option>`).join('');
+  if(years.includes(prevYear)) yearSel.value = prevYear;
+}
+
+function getRoleCounts(sport, year){
+  const counts = {};
+  gigs.forEach(g=>{
+    if(g.sport!==sport) return;
+    if(year && (!g.date || g.date.slice(0,4)!==year)) return;
+    (g.roles||[]).forEach(r=>{
+      counts[r] = (counts[r]||0) + 1;
+    });
+  });
+  return counts;
+}
+
+function renderRoles(){
+  populateRoleYearOptions();
+  const sport = document.getElementById('role-sport').value;
+  const year = document.getElementById('role-year').value;
+  const counts = getRoleCounts(sport, year);
+  const rows = Object.entries(counts).sort((a,b)=> b[1]-a[1] || a[0].localeCompare(b[0]));
+
+  const tbody = document.getElementById('role-tbody');
+  if(rows.length===0){
+    tbody.innerHTML = `<tr><td colspan="2" class="empty-note">No roles recorded for ${sport}${year?' in '+year:''}.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map(([role, count])=>`
+    <tr>
+      <td>${role}</td>
+      <td>${count}</td>
+    </tr>
+  `).join('');
+}
+
+document.getElementById('role-sport').addEventListener('change', renderRoles);
+document.getElementById('role-year').addEventListener('change', renderRoles);
 
 loadData();
 </script>

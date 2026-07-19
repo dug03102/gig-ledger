@@ -11,12 +11,79 @@ Setup (see README.md for full details):
 """
 import json
 import time
-from flask import Flask, request, jsonify, send_from_directory
+from datetime import timedelta
+from flask import Flask, request, jsonify, send_from_directory, session, redirect, render_template_string
+from werkzeug.security import check_password_hash
 import pymysql
 import pymysql.cursors
-from config import DB_CONFIG
+from config import DB_CONFIG, SECRET_KEY, AUTH_USERNAME, AUTH_PASSWORD_HASH
 
 app = Flask(__name__, static_folder='static', static_url_path='')
+app.secret_key = SECRET_KEY
+app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(days=30)
+
+
+LOGIN_PAGE = """
+<!doctype html>
+<html><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gig Ledger — Login</title>
+  <style>
+    body{font-family:-apple-system,'Segoe UI',sans-serif;background:#1b2a4a;color:#f4efe1;
+      display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;}
+    form{background:#25355c;padding:32px;border-radius:10px;width:280px;box-shadow:0 8px 24px rgba(0,0,0,.3);}
+    h1{font-size:18px;margin:0 0 20px;}
+    label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;margin:14px 0 6px;color:#c8c1ae;}
+    input{width:100%;box-sizing:border-box;padding:10px;border-radius:6px;border:none;font-size:15px;}
+    button{width:100%;margin-top:20px;padding:11px;border:none;border-radius:6px;background:#c9a13b;
+      color:#1b2a4a;font-weight:600;font-size:15px;cursor:pointer;}
+    .error{color:#e88;font-size:13px;margin-top:14px;}
+  </style>
+</head><body>
+  <form method="post" action="/login">
+    <h1>Gig Ledger</h1>
+    <label>Username</label>
+    <input type="text" name="username" autocomplete="username" autofocus required>
+    <label>Password</label>
+    <input type="password" name="password" autocomplete="current-password" required>
+    <button type="submit">Log in</button>
+    {% if error %}<div class="error">{{ error }}</div>{% endif %}
+  </form>
+</body></html>
+"""
+
+
+@app.before_request
+def require_login():
+    # Everything requires a session except the login page itself.
+    if request.path == '/login':
+        return
+    if not session.get('logged_in'):
+        if request.path.startswith('/api/'):
+            return jsonify({"error": "unauthorized"}), 401
+        return redirect('/login')
+
+
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    if request.method == 'POST':
+        username = request.form.get('username', '')
+        password = request.form.get('password', '')
+        if username == AUTH_USERNAME and check_password_hash(AUTH_PASSWORD_HASH, password):
+            session.clear()
+            session['logged_in'] = True
+            session.permanent = True
+            return redirect('/')
+        return render_template_string(LOGIN_PAGE, error='Invalid username or password'), 401
+    if session.get('logged_in'):
+        return redirect('/')
+    return render_template_string(LOGIN_PAGE, error=None)
+
+
+@app.route('/logout')
+def logout():
+    session.clear()
+    return redirect('/login')
 
 
 def get_conn():
@@ -40,6 +107,7 @@ def row_to_gig(row):
         "checkNo": row["check_no"],
         "datePaid": row["date_paid"].isoformat() if row["date_paid"] else None,
         "innings": float(row["innings"]) if row["innings"] is not None else None,
+        "championship": bool(row["championship"]),
         "notes": row["notes"],
     }
 
@@ -65,6 +133,7 @@ def row_to_expense(row):
         "seller": row["seller"],
         "event": row["event"],
         "year": row["year"],
+        "sport": row["sport"],
         "notes": row["notes"],
     }
 
@@ -78,6 +147,7 @@ def row_to_leg(row):
         "miles": float(row["miles"]) if row["miles"] is not None else 0,
         "event": row["event"],
         "year": row["year"],
+        "sport": row["sport"],
         "tollAmount": float(row["toll_amount"]) if row["toll_amount"] is not None else 0,
     }
 
@@ -110,14 +180,14 @@ def create_gig():
                 INSERT INTO gigs
                   (id, sport, event_date, event, level, location, roles,
                    paid, amount, mileage, tolls, toll_amount, check_no,
-                   date_paid, innings, notes)
-                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                   date_paid, innings, championship, notes)
+                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
             """, (
                 new_id, g.get('sport'), g.get('date'), g.get('event'),
                 g.get('level'), g.get('location'), json.dumps(g.get('roles') or []),
                 bool(g.get('paid')), g.get('amount') or 0, g.get('mileage') or 0,
                 bool(g.get('tolls')), g.get('tollAmount') or 0, g.get('checkNo'),
-                g.get('datePaid'), g.get('innings'), g.get('notes')
+                g.get('datePaid'), g.get('innings'), bool(g.get('championship')), g.get('notes')
             ))
         conn.commit()
         g['id'] = new_id
@@ -136,14 +206,14 @@ def update_gig(gig_id):
                 UPDATE gigs SET
                   sport=%s, event_date=%s, event=%s, level=%s, location=%s, roles=%s,
                   paid=%s, amount=%s, mileage=%s, tolls=%s, toll_amount=%s,
-                  check_no=%s, date_paid=%s, innings=%s, notes=%s
+                  check_no=%s, date_paid=%s, innings=%s, championship=%s, notes=%s
                 WHERE id=%s
             """, (
                 g.get('sport'), g.get('date'), g.get('event'), g.get('level'),
                 g.get('location'), json.dumps(g.get('roles') or []),
                 bool(g.get('paid')), g.get('amount') or 0, g.get('mileage') or 0,
                 bool(g.get('tolls')), g.get('tollAmount') or 0, g.get('checkNo'),
-                g.get('datePaid'), g.get('innings'), g.get('notes'),
+                g.get('datePaid'), g.get('innings'), bool(g.get('championship')), g.get('notes'),
                 gig_id
             ))
             if cur.rowcount == 0:
@@ -258,10 +328,11 @@ def create_expense():
     try:
         with conn.cursor() as cur:
             cur.execute("""
-                INSERT INTO expenses (id, expense_date, description, amount, category, seller, event, year, notes)
-                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                INSERT INTO expenses (id, expense_date, description, amount, category, seller, event, year, sport, notes)
+                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
             """, (new_id, e.get('date'), e.get('description'), e.get('amount') or 0,
-                  e.get('category'), e.get('seller'), e.get('event'), e.get('year'), e.get('notes')))
+                  e.get('category'), e.get('seller'), e.get('event'), e.get('year'),
+                  e.get('sport') or None, e.get('notes')))
         conn.commit()
         e['id'] = new_id
         return jsonify(e), 201
@@ -277,10 +348,11 @@ def update_expense(expense_id):
         with conn.cursor() as cur:
             cur.execute("""
                 UPDATE expenses SET expense_date=%s, description=%s, amount=%s, category=%s,
-                  seller=%s, event=%s, year=%s, notes=%s
+                  seller=%s, event=%s, year=%s, sport=%s, notes=%s
                 WHERE id=%s
             """, (e.get('date'), e.get('description'), e.get('amount') or 0, e.get('category'),
-                  e.get('seller'), e.get('event'), e.get('year'), e.get('notes'), expense_id))
+                  e.get('seller'), e.get('event'), e.get('year'), e.get('sport') or None,
+                  e.get('notes'), expense_id))
             if cur.rowcount == 0:
                 return jsonify({"error": "expense not found"}), 404
         conn.commit()
@@ -324,10 +396,10 @@ def create_travel_leg():
     try:
         with conn.cursor() as cur:
             cur.execute("""
-                INSERT INTO travel_legs (id, leg_date, from_location, to_location, miles, event, year, toll_amount)
-                VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
+                INSERT INTO travel_legs (id, leg_date, from_location, to_location, miles, event, year, sport, toll_amount)
+                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)
             """, (new_id, g.get('date'), g.get('from'), g.get('to'), g.get('miles') or 0,
-                  g.get('event'), g.get('year'), g.get('tollAmount') or 0))
+                  g.get('event'), g.get('year'), g.get('sport') or None, g.get('tollAmount') or 0))
         conn.commit()
         g['id'] = new_id
         return jsonify(g), 201
@@ -343,10 +415,10 @@ def update_travel_leg(leg_id):
         with conn.cursor() as cur:
             cur.execute("""
                 UPDATE travel_legs SET leg_date=%s, from_location=%s, to_location=%s, miles=%s,
-                  event=%s, year=%s, toll_amount=%s
+                  event=%s, year=%s, sport=%s, toll_amount=%s
                 WHERE id=%s
             """, (g.get('date'), g.get('from'), g.get('to'), g.get('miles') or 0,
-                  g.get('event'), g.get('year'), g.get('tollAmount') or 0, leg_id))
+                  g.get('event'), g.get('year'), g.get('sport') or None, g.get('tollAmount') or 0, leg_id))
             if cur.rowcount == 0:
                 return jsonify({"error": "travel leg not found"}), 404
         conn.commit()
@@ -371,4 +443,9 @@ def delete_travel_leg(leg_id):
 
 
 if __name__ == '__main__':
-    app.run(host='127.0.0.1', port=5000, debug=True)
+    # host='0.0.0.0' makes this reachable from other devices on your local
+    # network (e.g. an iPhone on the same Wi-Fi), not just this machine.
+    # debug=False is important here -- Flask's debug mode has an interactive
+    # debugger that can execute code if someone reaches an error page, which
+    # is fine on localhost-only but not once other devices can reach it.
+    app.run(host='0.0.0.0', port=5000, debug=False)

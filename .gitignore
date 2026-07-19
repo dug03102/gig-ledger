@@ -13,3 +13,6 @@ __pycache__/
 
 # Editor cruft
 *.swp
+Log
+*.old
+tmp/
