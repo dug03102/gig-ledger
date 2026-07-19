@@ -130,6 +130,7 @@
   .btn-brass{background:var(--brass);color:var(--navy-deep);}
   .btn-ghost{background:transparent;color:var(--navy);border:1px solid var(--line);}
   .btn-danger{background:var(--clay);color:#fff;}
+  .btn-success{background:var(--track);color:#fff;}
   .btn:focus-visible{outline:2px solid var(--brass);outline-offset:2px;}
   .spacer{flex:1;}
 
@@ -170,6 +171,8 @@
     padding:0;margin-right:8px;
   }
   .row-actions button:hover{color:var(--navy);}
+  .cell-link{cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;}
+  .cell-link:hover{color:var(--navy);}
 
   /* Modal */
   .modal-overlay{
@@ -304,7 +307,7 @@
         </div>
       </div>
       <button class="btn btn-brass" id="btn-add">+ Add gig</button>
-      <button class="btn btn-ghost" id="btn-pay-add">$ Record payment</button>
+      <button class="btn btn-success" id="btn-pay-add">$ Record payment</button>
       <div class="spacer"></div>
       <button class="btn btn-ghost" id="btn-reset">Clear filters</button>
       <button class="btn btn-ghost" id="btn-export">Export CSV</button>
@@ -325,6 +328,7 @@
       <table id="gigs-table">
         <thead>
           <tr>
+            <th></th>
             <th data-key="date">Date</th>
             <th data-key="sport">Sport</th>
             <th data-key="event">Event</th>
@@ -335,7 +339,6 @@
             <th data-key="amount">Amount</th>
             <th data-key="mileage">Miles</th>
             <th data-key="championship">Champ</th>
-            <th></th>
           </tr>
         </thead>
         <tbody id="tbody"></tbody>
@@ -373,12 +376,12 @@
         <table id="loc-table">
           <thead>
             <tr>
+              <th></th>
               <th data-key="name">Name</th>
               <th data-key="visits">Visits</th>
               <th data-key="mileage">Mileage</th>
               <th data-key="tolls">Tolls</th>
               <th data-key="tollAmount">Toll Amount</th>
-              <th></th>
             </tr>
           </thead>
           <tbody id="loc-tbody"></tbody>
@@ -448,6 +451,7 @@
         <table id="exp-table">
           <thead>
             <tr>
+              <th></th>
               <th data-key="date">Date</th>
               <th data-key="description">Description</th>
               <th data-key="category">Category</th>
@@ -455,7 +459,6 @@
               <th data-key="seller">Seller</th>
               <th data-key="sport">Sport</th>
               <th data-key="event">Event</th>
-              <th></th>
             </tr>
           </thead>
           <tbody id="exp-tbody"></tbody>
@@ -536,6 +539,7 @@
         <table id="leg-table">
           <thead>
             <tr>
+              <th></th>
               <th data-key="date">Date</th>
               <th data-key="from">From</th>
               <th data-key="to">To</th>
@@ -543,7 +547,6 @@
               <th data-key="tollAmount">Tolls</th>
               <th data-key="sport">Sport</th>
               <th data-key="event">Event</th>
-              <th></th>
             </tr>
           </thead>
           <tbody id="leg-tbody"></tbody>
@@ -621,6 +624,15 @@
       <div><label>Paid?</label>
         <select id="m-paid"><option value="true">Yes</option><option value="false">No</option></select>
       </div>
+      <div id="m-paymethod-wrap"><label>Payment Method</label>
+        <select id="m-paymethod">
+          <option value="Arbiter">Arbiter</option>
+          <option value="Check">Check</option>
+          <option value="Cash">Cash</option>
+        </select>
+      </div>
+      <div id="m-ref-wrap"><label id="m-ref-label">Transaction ID</label><input type="text" id="m-ref" placeholder="e.g. 126264249"></div>
+      <div id="m-datepaid-wrap"><label>Date paid</label><input type="date" id="m-datepaid"></div>
       <div id="m-innings-wrap"><label>Innings</label><input type="number" step="0.1" id="m-innings"></div>
       <div><label>Tolls?</label>
         <select id="m-tolls"><option value="false">No</option><option value="true">Yes</option></select>
@@ -985,9 +997,10 @@ function renderTable(filtered){
   }
   tbody.innerHTML = rows.map(g=>`
     <tr>
+      <td class="row-actions"><button data-edit="${g.id}">Edit</button></td>
       <td>${g.date||''}</td>
       <td><span class="tag ${g.sport==='Track'?'tag-track':'tag-baseball'}">${g.sport==='Track'?'Track':'Baseball'}</span></td>
-      <td>${g.event||''}</td>
+      <td class="cell-link" data-edit="${g.id}">${g.event||''}</td>
       <td>${g.level||''}</td>
       <td>${g.location||''}</td>
       <td>${g.rolesStr||''}</td>
@@ -995,7 +1008,6 @@ function renderTable(filtered){
       <td>${fmtMoney(g.amount)}</td>
       <td>${g.mileage||0}</td>
       <td>${g.championship?'★':''}</td>
-      <td class="row-actions"><button data-edit="${g.id}">Edit</button></td>
     </tr>
   `).join('');
 
@@ -1153,12 +1165,33 @@ function openModal(id){
   document.getElementById('m-amount').value = g ? (g.amount||0) : '';
   document.getElementById('m-mileage').value = g ? (g.mileage||0) : '';
   document.getElementById('m-paid').value = g ? String(!!g.paid) : 'false';
+  {
+    const sport = document.getElementById('m-sport').value;
+    let method = defaultMethodForSport(sport);
+    let ref = '';
+    let datePaid = g ? (g.datePaid || '') : '';
+    if(g && g.checkNo){
+      if(g.checkNo === 'Cash'){
+        method = 'Cash';
+      } else if(g.checkNo.indexOf('Arbiter - ') === 0){
+        method = 'Arbiter';
+        ref = g.checkNo.slice('Arbiter - '.length);
+      } else {
+        method = 'Check';
+        ref = g.checkNo;
+      }
+    }
+    document.getElementById('m-paymethod').value = method;
+    document.getElementById('m-ref').value = ref;
+    document.getElementById('m-datepaid').value = datePaid;
+  }
   document.getElementById('m-innings').value = g && g.innings!=null ? g.innings : '';
   document.getElementById('m-tolls').value = g ? String(!!g.tolls) : 'false';
   document.getElementById('m-tollamount').value = g ? (g.tollAmount||0) : '';
   document.getElementById('m-championship').checked = g ? !!g.championship : false;
   document.getElementById('m-notes').value = g ? (g.notes||'') : '';
   document.getElementById('btn-delete').style.display = g ? 'inline-block' : 'none';
+  updateModalPaymentUI();
   document.getElementById('modal-overlay').classList.add('open');
 }
 
@@ -1181,6 +1214,25 @@ document.getElementById('m-location').addEventListener('change', ()=>{
   document.getElementById('m-tollamount').value = loc.tollAmount||0;
 });
 
+function updateModalPaymentUI(){
+  const paid = document.getElementById('m-paid').value === 'true';
+  const method = document.getElementById('m-paymethod').value;
+  document.getElementById('m-paymethod-wrap').classList.toggle('hidden', !paid);
+  document.getElementById('m-datepaid-wrap').classList.toggle('hidden', !paid);
+  const refWrap = document.getElementById('m-ref-wrap');
+  if(!paid || method === 'Cash'){
+    refWrap.classList.add('hidden');
+    if(!paid) document.getElementById('m-ref').value = '';
+  } else {
+    refWrap.classList.remove('hidden');
+    document.getElementById('m-ref-label').textContent = method === 'Arbiter' ? 'Transaction ID' : 'Check #';
+    document.getElementById('m-ref').placeholder = method === 'Arbiter' ? 'e.g. 126264249' : 'e.g. 1040';
+  }
+}
+
+document.getElementById('m-paid').addEventListener('change', updateModalPaymentUI);
+document.getElementById('m-paymethod').addEventListener('change', updateModalPaymentUI);
+
 function closeModal(){
   document.getElementById('modal-overlay').classList.remove('open');
   document.getElementById('m-roles-panel').classList.remove('open');
@@ -1201,6 +1253,21 @@ async function saveModal(){
   } else {
     eventStr = document.getElementById('m-event-track').value.trim();
   }
+  const isPaid = document.getElementById('m-paid').value === 'true';
+  let payDatePaid = null;
+  let payCheckNo = null;
+  if(isPaid){
+    const method = document.getElementById('m-paymethod').value;
+    const ref = document.getElementById('m-ref').value.trim();
+    if(method === 'Cash'){
+      payCheckNo = 'Cash';
+    } else if(method === 'Arbiter'){
+      payCheckNo = ref ? `Arbiter - ${ref}` : (editingGig ? editingGig.checkNo : null);
+    } else { // Check
+      payCheckNo = ref || (editingGig ? editingGig.checkNo : null);
+    }
+    payDatePaid = document.getElementById('m-datepaid').value || (editingGig ? editingGig.datePaid : null);
+  }
   const payload = {
     sport: sport,
     date: document.getElementById('m-date').value || null,
@@ -1210,11 +1277,9 @@ async function saveModal(){
     roles: roles,
     amount: parseFloat(document.getElementById('m-amount').value) || 0,
     mileage: parseFloat(document.getElementById('m-mileage').value) || 0,
-    paid: document.getElementById('m-paid').value === 'true',
-    // Date paid / check # are only set through the "Record payment" flow now;
-    // preserve whatever was already recorded so editing other fields doesn't wipe them.
-    datePaid: editingGig ? (editingGig.datePaid || null) : null,
-    checkNo: editingGig ? (editingGig.checkNo || null) : null,
+    paid: isPaid,
+    datePaid: payDatePaid,
+    checkNo: payCheckNo,
     innings: document.getElementById('m-innings').value === '' ? null : parseFloat(document.getElementById('m-innings').value),
     tolls: document.getElementById('m-tolls').value === 'true',
     tollAmount: parseFloat(document.getElementById('m-tollamount').value) || 0,
@@ -1232,7 +1297,12 @@ async function saveModal(){
   if(!payload.event){
     toast(sport === 'Baseball' ? 'Home and Away team are required' : 'Event is required');
     return;
-  }  try{
+  }
+  if(isPaid && document.getElementById('m-paymethod').value === 'Arbiter' && !payCheckNo){
+    toast('Enter the Arbiter transaction ID');
+    return;
+  }
+  try{
     if(editingId){
       const res = await fetch('/api/gigs/' + encodeURIComponent(editingId), {
         method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)
@@ -1556,12 +1626,12 @@ function renderLocations(){
   }
   tbody.innerHTML = rows.map(l=>`
     <tr>
-      <td>${l.name}</td>
+      <td class="row-actions"><button data-loc-edit="${l.id}">Edit</button></td>
+      <td class="cell-link" data-loc-edit="${l.id}">${l.name}</td>
       <td>${l.visits}</td>
       <td>${l.mileage||0}</td>
       <td class="${l.tolls?'paid-yes':'paid-no'}">${l.tolls?'Yes':'No'}</td>
       <td>${fmtMoney(l.tollAmount)}</td>
-      <td class="row-actions"><button data-loc-edit="${l.id}">Edit</button></td>
     </tr>
   `).join('');
   tbody.querySelectorAll('[data-loc-edit]').forEach(btn=>{
@@ -1966,14 +2036,14 @@ function renderExpenses(){
   }
   tbody.innerHTML = rows.map(e=>`
     <tr>
+      <td class="row-actions"><button data-exp-edit="${e.id}">Edit</button></td>
       <td>${e.date||''}</td>
-      <td>${e.description||''}</td>
+      <td class="cell-link" data-exp-edit="${e.id}">${e.description||''}</td>
       <td>${e.category||''}</td>
       <td>${fmtMoney(e.amount)}</td>
       <td>${e.seller||''}</td>
       <td>${e.sport||''}</td>
       <td>${e.event||''}</td>
-      <td class="row-actions"><button data-exp-edit="${e.id}">Edit</button></td>
     </tr>
   `).join('');
   tbody.querySelectorAll('[data-exp-edit]').forEach(btn=>{
@@ -2161,14 +2231,14 @@ function renderTravelLegs(){
   }
   tbody.innerHTML = rows.map(g=>`
     <tr>
+      <td class="row-actions"><button data-leg-edit="${g.id}">Edit</button></td>
       <td>${g.date||''}</td>
-      <td>${g.from||''}</td>
+      <td class="cell-link" data-leg-edit="${g.id}">${g.from||''}</td>
       <td>${g.to||''}</td>
       <td>${g.miles||0}</td>
       <td>${fmtMoney(g.tollAmount)}</td>
       <td>${g.sport||''}</td>
       <td>${g.event||''}</td>
-      <td class="row-actions"><button data-leg-edit="${g.id}">Edit</button></td>
     </tr>
   `).join('');
   tbody.querySelectorAll('[data-leg-edit]').forEach(btn=>{
