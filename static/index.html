@@ -251,6 +251,7 @@
     <button class="tab-btn active" data-tab="gigs">Gigs</button>
     <button class="tab-btn" data-tab="locations">Locations</button>
     <button class="tab-btn" data-tab="expenses">Expenses</button>
+    <button class="tab-btn" data-tab="analytics">Analytics</button>
     <button class="tab-btn" data-tab="travel">Travel Log</button>
     <button class="tab-btn" data-tab="roles">Roles</button>
   </nav>
@@ -506,6 +507,47 @@
     </section>
   </div><!-- /tab-expenses -->
 
+  <div class="tab-page" id="tab-analytics">
+    <section class="panel">
+      <h2>Analytics</h2>
+      <div class="filters">
+        <div class="field">
+          <label for="an-metric">Metric</label>
+          <select id="an-metric">
+            <option value="income">Gross Income</option>
+            <option value="net">Net (Income − Expenses)</option>
+            <option value="expenses">Expenses</option>
+            <option value="count">Gig Count</option>
+            <option value="paidunpaid">Paid vs Unpaid</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="an-granularity">Granularity</label>
+          <select id="an-granularity">
+            <option value="year">Year</option>
+            <option value="month">Month</option>
+          </select>
+        </div>
+        <div class="field full" style="min-width:260px;">
+          <label>Sports to show</label>
+          <div class="multiselect" id="an-sport-multiselect">
+            <button type="button" class="multiselect-toggle" id="an-sport-toggle"><span class="ph">Select sports...</span></button>
+            <div class="multiselect-panel" id="an-sport-panel"></div>
+          </div>
+        </div>
+        <div class="field full" style="min-width:280px;">
+          <label>Years to include</label>
+          <div class="multiselect" id="an-yr-multiselect">
+            <button type="button" class="multiselect-toggle" id="an-yr-toggle"><span class="ph">Select years...</span></button>
+            <div class="multiselect-panel" id="an-yr-panel"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="panel">
+      <div class="chart-box" style="height:380px;"><canvas id="chart-analytics"></canvas></div>
+    </section>
+  </div><!-- /tab-analytics -->
 
   <div class="tab-page" id="tab-travel">
     <section class="panel">
@@ -788,9 +830,10 @@ let editingExpId = null;
 let editingLegId = null;
 let sortKey = 'date';
 let sortDir = -1;
-let chartEvents, chartPay, chartLocVisits;
+let chartEvents, chartPay, chartLocVisits, chartAnalytics;
 const trackColor = '#3f6b4a';
 const baseballColor = '#a1483d';
+const totalColor = '#b8892b'; // brass — used for the combined all-sports total line
 
 // Update these lists when you need a new level or role option.
 const LEVELS_BY_SPORT = {
@@ -1555,6 +1598,7 @@ document.querySelectorAll('.tab-btn').forEach(btn=>{
     document.getElementById('tab-'+tab).classList.add('active');
     if(tab==='locations') renderLocations();
     if(tab==='expenses') renderExpenses();
+    if(tab==='analytics') renderAnalytics();
     if(tab==='travel') renderTravelLegs();
     if(tab==='roles') renderRoles();
   });
@@ -1977,6 +2021,262 @@ function buildIncomeExpenseTable(){
 function renderIncomeExpenseChart(){
   populateYearMultiselect();
   buildIncomeExpenseTable();
+}
+
+/* ---------- Analytics tab ---------- */
+
+let selectedAnalyticsYears = null; // null = not yet initialized; defaults to most recent 4 years
+
+function updateAnalyticsYearToggleLabel(){
+  const btn = document.getElementById('an-yr-toggle');
+  if(!selectedAnalyticsYears || selectedAnalyticsYears.length===0){
+    btn.innerHTML = '<span class="ph">Select years...</span>';
+  } else {
+    btn.innerHTML = `<span>${selectedAnalyticsYears.slice().sort((a,b)=>b-a).join(', ')}</span>`;
+  }
+}
+
+function populateAnalyticsYearMultiselect(){
+  const allYears = getAllYearsUnion();
+  if(selectedAnalyticsYears === null){
+    selectedAnalyticsYears = allYears.slice(0,4);
+  }
+  const panel = document.getElementById('an-yr-panel');
+  panel.innerHTML = allYears.map(y=>`
+    <label class="multiselect-option">
+      <input type="checkbox" value="${y}" ${selectedAnalyticsYears.includes(y)?'checked':''}>
+      <span>${y}</span>
+    </label>
+  `).join('');
+  panel.querySelectorAll('input[type=checkbox]').forEach(cb=>{
+    cb.addEventListener('change', ()=>{
+      if(cb.checked){ if(!selectedAnalyticsYears.includes(cb.value)) selectedAnalyticsYears.push(cb.value); }
+      else { selectedAnalyticsYears = selectedAnalyticsYears.filter(y=>y!==cb.value); }
+      updateAnalyticsYearToggleLabel();
+      buildAnalyticsChart();
+    });
+  });
+  updateAnalyticsYearToggleLabel();
+}
+
+document.getElementById('an-yr-toggle').addEventListener('click', (e)=>{
+  e.stopPropagation();
+  document.getElementById('an-yr-panel').classList.toggle('open');
+});
+document.addEventListener('click', (e)=>{
+  const ms = document.getElementById('an-yr-multiselect');
+  if(!ms.contains(e.target)) document.getElementById('an-yr-panel').classList.remove('open');
+});
+
+document.getElementById('an-metric').addEventListener('change', buildAnalyticsChart);
+document.getElementById('an-granularity').addEventListener('change', buildAnalyticsChart);
+
+const ANALYTICS_SPORT_OPTIONS = [
+  { key:'All', label:'All Sports' },
+  { key:'Track', label:'Track & Field' },
+  { key:'Baseball', label:'Baseball' }
+];
+// Default mirrors the old two-line default: Track + Baseball shown separately.
+let selectedAnalyticsSports = ['Track', 'Baseball'];
+
+function updateAnalyticsSportToggleLabel(){
+  const btn = document.getElementById('an-sport-toggle');
+  if(!selectedAnalyticsSports || selectedAnalyticsSports.length===0){
+    btn.innerHTML = '<span class="ph">Select sports...</span>';
+  } else {
+    const labels = ANALYTICS_SPORT_OPTIONS.filter(o=>selectedAnalyticsSports.includes(o.key)).map(o=>o.label);
+    btn.innerHTML = `<span>${labels.join(', ')}</span>`;
+  }
+}
+
+function populateAnalyticsSportMultiselect(){
+  const panel = document.getElementById('an-sport-panel');
+  panel.innerHTML = ANALYTICS_SPORT_OPTIONS.map(o=>`
+    <label class="multiselect-option">
+      <input type="checkbox" value="${o.key}" ${selectedAnalyticsSports.includes(o.key)?'checked':''}>
+      <span>${o.label}</span>
+    </label>
+  `).join('');
+  panel.querySelectorAll('input[type=checkbox]').forEach(cb=>{
+    cb.addEventListener('change', ()=>{
+      if(cb.checked){ if(!selectedAnalyticsSports.includes(cb.value)) selectedAnalyticsSports.push(cb.value); }
+      else { selectedAnalyticsSports = selectedAnalyticsSports.filter(s=>s!==cb.value); }
+      updateAnalyticsSportToggleLabel();
+      buildAnalyticsChart();
+    });
+  });
+  updateAnalyticsSportToggleLabel();
+}
+
+document.getElementById('an-sport-toggle').addEventListener('click', (e)=>{
+  e.stopPropagation();
+  document.getElementById('an-sport-panel').classList.toggle('open');
+});
+document.addEventListener('click', (e)=>{
+  const ms = document.getElementById('an-sport-multiselect');
+  if(!ms.contains(e.target)) document.getElementById('an-sport-panel').classList.remove('open');
+});
+
+function renderAnalytics(){
+  populateAnalyticsYearMultiselect();
+  populateAnalyticsSportMultiselect();
+  buildAnalyticsChart();
+}
+
+// Builds the ordered list of bucket keys for the selected years.
+// Year granularity -> ['2023','2024',...]. Month granularity -> ['2023-01',...,'2024-12'].
+function getAnalyticsBuckets(granularity, years){
+  const sorted = years.slice().sort((a,b)=>a-b);
+  if(granularity==='year') return sorted.slice();
+  const buckets = [];
+  sorted.forEach(y=>{
+    for(let m=1; m<=12; m++) buckets.push(y + '-' + String(m).padStart(2,'0'));
+  });
+  return buckets;
+}
+
+function bucketKeyFromDate(dateStr, granularity){
+  if(!dateStr) return null;
+  return granularity==='year' ? dateStr.slice(0,4) : dateStr.slice(0,7);
+}
+
+function emptySportSeries(buckets){
+  return { Track: buckets.map(()=>0), Baseball: buckets.map(()=>0) };
+}
+
+function addToSportSeries(series, sport, buckets, key, amount){
+  if(key==null || (sport!=='Track' && sport!=='Baseball')) return;
+  const idx = buckets.indexOf(key);
+  if(idx===-1) return;
+  series[sport][idx] += amount;
+}
+
+// Income: paid gigs, bucketed by the date they were actually paid (cash-flow view).
+function incomeSeriesBySport(buckets, granularity){
+  const series = emptySportSeries(buckets);
+  gigs.filter(g=>g.paid && g.datePaid).forEach(g=>{
+    addToSportSeries(series, g.sport, buckets, bucketKeyFromDate(g.datePaid, granularity), g.amount||0);
+  });
+  return series;
+}
+
+// Gig count: every gig, bucketed by the date it was worked.
+function countSeriesBySport(buckets, granularity){
+  const series = emptySportSeries(buckets);
+  gigs.forEach(g=>{
+    addToSportSeries(series, g.sport, buckets, bucketKeyFromDate(g.date, granularity), 1);
+  });
+  return series;
+}
+
+// Expenses: logged one-time expenses + computed mileage (gig + travel-leg), bucketed by date.
+function expenseSeriesBySport(buckets, granularity){
+  const series = emptySportSeries(buckets);
+  expenses.forEach(e=>{
+    addToSportSeries(series, e.sport, buckets, bucketKeyFromDate(e.date, granularity), e.amount||0);
+  });
+  ['Track','Baseball'].forEach(sp=>{
+    getGigMileageExpenses(null, null, sp).forEach(r=>{
+      addToSportSeries(series, sp, buckets, bucketKeyFromDate(r.date, granularity), r.total);
+    });
+    getLegMileageExpenses(null, null, sp).forEach(r=>{
+      addToSportSeries(series, sp, buckets, bucketKeyFromDate(r.date, granularity), r.total);
+    });
+  });
+  return series;
+}
+
+// Net: income minus expenses, per bucket. Both sides use the same date/bucket basis
+// per metric (income = datePaid, expenses = expense/mileage date), matching how the
+// Income & Expenses table already reasons about a given year.
+function netSeriesBySport(buckets, granularity){
+  const income = incomeSeriesBySport(buckets, granularity);
+  const expense = expenseSeriesBySport(buckets, granularity);
+  return {
+    Track: buckets.map((b,i)=>income.Track[i]-expense.Track[i]),
+    Baseball: buckets.map((b,i)=>income.Baseball[i]-expense.Baseball[i])
+  };
+}
+
+// Paid vs Unpaid: gigs bucketed by date worked, split into paid/outstanding dollar
+// amounts (as of today). includeSports is null (no filter) or an array of sport
+// names to include — used when the selection doesn't cover every sport.
+function paidUnpaidTotals(buckets, granularity, includeSports){
+  const paid = buckets.map(()=>0);
+  const unpaid = buckets.map(()=>0);
+  gigs.filter(g=> !includeSports || includeSports.includes(g.sport)).forEach(g=>{
+    const key = bucketKeyFromDate(g.date, granularity);
+    const idx = buckets.indexOf(key);
+    if(idx===-1) return;
+    if(g.paid) paid[idx] += (g.amount||0);
+    else unpaid[idx] += (g.amount||0);
+  });
+  return { paid, unpaid };
+}
+
+const ANALYTICS_METRIC_LABELS = {
+  income: 'Gross Income',
+  net: 'Net (Income − Expenses)',
+  expenses: 'Expenses',
+  count: 'Gig Count',
+  paidunpaid: 'Paid vs Unpaid'
+};
+
+function buildAnalyticsChart(){
+  const metric = document.getElementById('an-metric').value;
+  const granularity = document.getElementById('an-granularity').value;
+  const selSports = selectedAnalyticsSports || [];
+  const years = (selectedAnalyticsYears||[]).slice();
+
+  if(chartAnalytics) chartAnalytics.destroy();
+  if(years.length===0 || selSports.length===0) return; // nothing selected; leave canvas blank
+
+  const buckets = getAnalyticsBuckets(granularity, years);
+  const isMoney = metric!=='count';
+  let datasets;
+
+  if(metric==='paidunpaid'){
+    const includeSports = selSports.includes('All') ? null : selSports;
+    const totals = paidUnpaidTotals(buckets, granularity, includeSports);
+    datasets = [
+      { label:'Paid', data: totals.paid, backgroundColor: trackColor },
+      { label:'Outstanding', data: totals.unpaid, backgroundColor: baseballColor }
+    ];
+  } else {
+    const seriesFn = { income: incomeSeriesBySport, net: netSeriesBySport, expenses: expenseSeriesBySport, count: countSeriesBySport }[metric];
+    const series = seriesFn(buckets, granularity);
+    datasets = [];
+    if(selSports.includes('All')){
+      const total = buckets.map((b,i)=>series.Track[i] + series.Baseball[i]);
+      datasets.push({ label:'All Sports', data: total, borderColor: totalColor, backgroundColor: totalColor, tension:0.2, fill:false });
+    }
+    if(selSports.includes('Track')){
+      datasets.push({ label:'Track & Field', data: series.Track, borderColor: trackColor, backgroundColor: trackColor, tension:0.2, fill:false });
+    }
+    if(selSports.includes('Baseball')){
+      datasets.push({ label:'Baseball', data: series.Baseball, borderColor: baseballColor, backgroundColor: baseballColor, tension:0.2, fill:false });
+    }
+  }
+
+  const chartType = metric==='paidunpaid' ? 'bar' : 'line';
+  const stacked = metric==='paidunpaid';
+
+  chartAnalytics = new Chart(document.getElementById('chart-analytics'), {
+    type: chartType,
+    data: { labels: buckets, datasets },
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        title:{ display:true, text: ANALYTICS_METRIC_LABELS[metric] + (granularity==='month' ? ' by month' : ' by year'), font:{family:'Oswald', size:13} },
+        legend:{ position:'bottom', labels:{boxWidth:12, font:{size:11}} },
+        tooltip: isMoney ? { callbacks:{ label:(ctx)=>`${ctx.dataset.label}: ${fmtMoney(ctx.raw)}` } } : {}
+      },
+      scales:{
+        x:{ stacked, grid:{display:false}, ticks:{ maxRotation:60, minRotation: granularity==='month' ? 60 : 0 } },
+        y:{ stacked, beginAtZero:true, grid:{color:'#eee5cf'}, ticks: isMoney ? { callback:(v)=>'$'+v } : {} }
+      }
+    }
+  });
 }
 
 function populateExpFilterOptions(){
