@@ -547,6 +547,13 @@
     <section class="panel">
       <div class="chart-box" style="height:380px;"><canvas id="chart-analytics"></canvas></div>
     </section>
+    <section class="panel">
+      <h2>Monthly Comparison (years overlaid)</h2>
+      <p style="font-size:12px;color:var(--ink-soft);margin:-6px 0 12px;">
+        Uses the same Metric, Sport, and Years selections above — always shown Jan&ndash;Dec so you can compare seasonal patterns across years directly. Not available for Paid vs Unpaid.
+      </p>
+      <div class="chart-box" style="height:320px;"><canvas id="chart-analytics-overlay"></canvas></div>
+    </section>
   </div><!-- /tab-analytics -->
 
   <div class="tab-page" id="tab-travel">
@@ -2053,7 +2060,7 @@ function populateAnalyticsYearMultiselect(){
       if(cb.checked){ if(!selectedAnalyticsYears.includes(cb.value)) selectedAnalyticsYears.push(cb.value); }
       else { selectedAnalyticsYears = selectedAnalyticsYears.filter(y=>y!==cb.value); }
       updateAnalyticsYearToggleLabel();
-      buildAnalyticsChart();
+      refreshAnalyticsCharts();
     });
   });
   updateAnalyticsYearToggleLabel();
@@ -2068,8 +2075,8 @@ document.addEventListener('click', (e)=>{
   if(!ms.contains(e.target)) document.getElementById('an-yr-panel').classList.remove('open');
 });
 
-document.getElementById('an-metric').addEventListener('change', buildAnalyticsChart);
-document.getElementById('an-granularity').addEventListener('change', buildAnalyticsChart);
+document.getElementById('an-metric').addEventListener('change', refreshAnalyticsCharts);
+document.getElementById('an-granularity').addEventListener('change', refreshAnalyticsCharts);
 
 const ANALYTICS_SPORT_OPTIONS = [
   { key:'All', label:'All Sports' },
@@ -2102,7 +2109,7 @@ function populateAnalyticsSportMultiselect(){
       if(cb.checked){ if(!selectedAnalyticsSports.includes(cb.value)) selectedAnalyticsSports.push(cb.value); }
       else { selectedAnalyticsSports = selectedAnalyticsSports.filter(s=>s!==cb.value); }
       updateAnalyticsSportToggleLabel();
-      buildAnalyticsChart();
+      refreshAnalyticsCharts();
     });
   });
   updateAnalyticsSportToggleLabel();
@@ -2120,7 +2127,63 @@ document.addEventListener('click', (e)=>{
 function renderAnalytics(){
   populateAnalyticsYearMultiselect();
   populateAnalyticsSportMultiselect();
+  refreshAnalyticsCharts();
+}
+
+function refreshAnalyticsCharts(){
   buildAnalyticsChart();
+  buildAnalyticsOverlayChart();
+}
+
+/* Monthly Comparison chart: always Jan-Dec on the x-axis, one line per selected
+   year, summed across whichever sports are selected. Shares the Metric/Sport/Years
+   controls with the main Analytics chart above; Granularity does not apply here. */
+let chartAnalyticsOverlay = null;
+const OVERLAY_YEAR_COLORS = ['#c0392b','#2980b9','#27ae60','#8e44ad','#d35400','#16a085','#f39c12','#7f8c8d','#2c3e50','#c2185b'];
+const MONTH_LABELS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+function monthlySeriesForYear(year, metric, selSports){
+  const buckets = MONTH_LABELS.map((_,i)=> year + '-' + String(i+1).padStart(2,'0'));
+  const seriesFn = { income: incomeSeriesBySport, net: netSeriesBySport, expenses: expenseSeriesBySport, count: countSeriesBySport }[metric];
+  const series = seriesFn(buckets, 'month');
+  const sports = selSports.includes('All') ? ['Track','Baseball'] : selSports;
+  return buckets.map((b,i)=> sports.reduce((sum,sp)=> sum + (series[sp] ? series[sp][i] : 0), 0));
+}
+
+function buildAnalyticsOverlayChart(){
+  const metric = document.getElementById('an-metric').value;
+  const selSports = selectedAnalyticsSports || [];
+  const years = (selectedAnalyticsYears||[]).slice();
+
+  if(chartAnalyticsOverlay) chartAnalyticsOverlay.destroy();
+  if(metric==='paidunpaid' || years.length===0 || selSports.length===0) return;
+
+  const sortedYears = years.slice().sort((a,b)=>a-b);
+  const isMoney = metric!=='count';
+  const datasets = sortedYears.map((y,i)=>({
+    label: String(y),
+    data: monthlySeriesForYear(y, metric, selSports),
+    borderColor: OVERLAY_YEAR_COLORS[i % OVERLAY_YEAR_COLORS.length],
+    backgroundColor: OVERLAY_YEAR_COLORS[i % OVERLAY_YEAR_COLORS.length],
+    tension:0.2, fill:false
+  }));
+
+  chartAnalyticsOverlay = new Chart(document.getElementById('chart-analytics-overlay'), {
+    type:'line',
+    data:{ labels: MONTH_LABELS, datasets },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{
+        title:{ display:true, text: ANALYTICS_METRIC_LABELS[metric] + ' by month (years overlaid)', font:{family:'Oswald', size:13} },
+        legend:{ position:'bottom', labels:{boxWidth:12, font:{size:11}} },
+        tooltip: isMoney ? { callbacks:{ label:(ctx)=>`${ctx.dataset.label}: ${fmtMoney(ctx.raw)}` } } : {}
+      },
+      scales:{
+        x:{ grid:{display:false} },
+        y:{ beginAtZero:true, grid:{color:'#eee5cf'}, ticks: isMoney ? { callback:(v)=>'$'+v } : {} }
+      }
+    }
+  });
 }
 
 // Builds the ordered list of bucket keys for the selected years.
