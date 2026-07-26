@@ -669,7 +669,7 @@
         <select id="m-roles-baseball"></select>
       </div>
       <div><label>Amount ($) &mdash; estimate until paid</label><input type="number" step="0.01" id="m-amount"></div>
-      <div><label>Mileage</label><input type="number" step="0.1" id="m-mileage"></div>
+      <div id="m-mileage-wrap"><label>Mileage</label><input type="number" step="0.1" id="m-mileage"></div>
       <div><label>Paid?</label>
         <select id="m-paid"><option value="true">Yes</option><option value="false">No</option></select>
       </div>
@@ -683,13 +683,17 @@
       <div id="m-ref-wrap"><label id="m-ref-label">Transaction ID</label><input type="text" id="m-ref" placeholder="e.g. 126264249"></div>
       <div id="m-datepaid-wrap"><label>Date paid</label><input type="date" id="m-datepaid"></div>
       <div id="m-innings-wrap"><label>Innings</label><input type="number" step="0.1" id="m-innings"></div>
-      <div><label>Tolls?</label>
+      <div id="m-tolls-wrap"><label>Tolls?</label>
         <select id="m-tolls"><option value="false">No</option><option value="true">Yes</option></select>
       </div>
-      <div><label>Toll amount ($)</label><input type="number" step="0.01" id="m-tollamount"></div>
+      <div id="m-tollamount-wrap"><label>Toll amount ($)</label><input type="number" step="0.01" id="m-tollamount"></div>
       <div style="display:flex;align-items:center;gap:8px;padding-top:22px;">
         <input type="checkbox" id="m-championship" style="width:18px;height:18px;">
         <label for="m-championship" style="margin:0;cursor:pointer;">Championship / high-level meet</label>
+      </div>
+      <div class="full" style="display:flex;align-items:center;gap:8px;" title="Check this for multi-stop days (site 1 → site 2 → home) where you're logging mileage leg-by-leg on the Travel Log tab instead of here.">
+        <input type="checkbox" id="m-separate-mileage" style="width:18px;height:18px;">
+        <label for="m-separate-mileage" style="margin:0;cursor:pointer;">Mileage/tolls tracked in Travel Log (multi-stop day)</label>
       </div>
       <div class="full"><label>Notes</label><input type="text" id="m-notes"></div>
     </div>
@@ -1056,7 +1060,7 @@ function renderTable(filtered){
       <td>${g.rolesStr||''}</td>
       <td class="${g.paid?'paid-yes':'paid-no'}">${g.paid?'Yes':'No'}</td>
       <td>${fmtMoney(g.amount)}</td>
-      <td>${g.mileage||0}</td>
+      <td>${g.separateMileage ? '<span title="Mileage/tolls tracked in Travel Log">🚗 Travel Log</span>' : (g.mileage||0)}</td>
       <td>${g.championship?'★':''}</td>
     </tr>
   `).join('');
@@ -1239,11 +1243,21 @@ function openModal(id){
   document.getElementById('m-tolls').value = g ? String(!!g.tolls) : 'false';
   document.getElementById('m-tollamount').value = g ? (g.tollAmount||0) : '';
   document.getElementById('m-championship').checked = g ? !!g.championship : false;
+  document.getElementById('m-separate-mileage').checked = g ? !!g.separateMileage : false;
+  toggleGigMileageFields();
   document.getElementById('m-notes').value = g ? (g.notes||'') : '';
   document.getElementById('btn-delete').style.display = g ? 'inline-block' : 'none';
   updateModalPaymentUI();
   document.getElementById('modal-overlay').classList.add('open');
 }
+
+function toggleGigMileageFields(){
+  const separate = document.getElementById('m-separate-mileage').checked;
+  document.getElementById('m-mileage-wrap').classList.toggle('hidden', separate);
+  document.getElementById('m-tolls-wrap').classList.toggle('hidden', separate);
+  document.getElementById('m-tollamount-wrap').classList.toggle('hidden', separate);
+}
+document.getElementById('m-separate-mileage').addEventListener('change', toggleGigMileageFields);
 
 document.getElementById('m-sport').addEventListener('change', ()=>{
   const sport = document.getElementById('m-sport').value;
@@ -1255,6 +1269,7 @@ document.getElementById('m-sport').addEventListener('change', ()=>{
 });
 
 document.getElementById('m-location').addEventListener('change', ()=>{
+  if(document.getElementById('m-separate-mileage').checked) return; // mileage/tolls tracked in Travel Log instead
   const sport = document.getElementById('m-sport').value;
   const name = document.getElementById('m-location').value;
   const loc = locations.find(l=>l.sport===sport && l.name===name);
@@ -1326,14 +1341,15 @@ async function saveModal(){
     location: document.getElementById('m-location').value || null,
     roles: roles,
     amount: parseFloat(document.getElementById('m-amount').value) || 0,
-    mileage: parseFloat(document.getElementById('m-mileage').value) || 0,
+    mileage: document.getElementById('m-separate-mileage').checked ? 0 : (parseFloat(document.getElementById('m-mileage').value) || 0),
     paid: isPaid,
     datePaid: payDatePaid,
     checkNo: payCheckNo,
     innings: document.getElementById('m-innings').value === '' ? null : parseFloat(document.getElementById('m-innings').value),
-    tolls: document.getElementById('m-tolls').value === 'true',
-    tollAmount: parseFloat(document.getElementById('m-tollamount').value) || 0,
+    tolls: document.getElementById('m-separate-mileage').checked ? false : (document.getElementById('m-tolls').value === 'true'),
+    tollAmount: document.getElementById('m-separate-mileage').checked ? 0 : (parseFloat(document.getElementById('m-tollamount').value) || 0),
     championship: document.getElementById('m-championship').checked,
+    separateMileage: document.getElementById('m-separate-mileage').checked,
     notes: document.getElementById('m-notes').value.trim() || null
   };
   if(!payload.date){
@@ -1393,10 +1409,10 @@ async function deleteGig(){
 
 function exportCSV(){
   const filtered = getFiltered();
-  const headers = ['Date','Sport','Event','Level','Location','Roles','Paid','Amount','Mileage','Tolls','TollAmount','CheckNo','DatePaid','Innings','Championship','Notes'];
+  const headers = ['Date','Sport','Event','Level','Location','Roles','Paid','Amount','Mileage','Tolls','TollAmount','CheckNo','DatePaid','Innings','Championship','SeparateMileage','Notes'];
   const lines = [headers.join(',')];
   filtered.forEach(g=>{
-    const row = [g.date, g.sport, g.event, g.level, g.location, (g.roles||[]).join(' | '), g.paid?'Yes':'No', g.amount, g.mileage, g.tolls?'Yes':'No', g.tollAmount, g.checkNo, g.datePaid, g.innings, g.championship?'Yes':'No', g.notes]
+    const row = [g.date, g.sport, g.event, g.level, g.location, (g.roles||[]).join(' | '), g.paid?'Yes':'No', g.amount, g.mileage, g.tolls?'Yes':'No', g.tollAmount, g.checkNo, g.datePaid, g.innings, g.championship?'Yes':'No', g.separateMileage?'Yes':'No', g.notes]
       .map(v=>`"${(v===null||v===undefined?'':v).toString().replace(/"/g,'""')}"`);
     lines.push(row.join(','));
   });

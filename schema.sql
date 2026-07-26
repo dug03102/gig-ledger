@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS gigs (
   check_no     VARCHAR(50),
   date_paid    DATE,
   innings      DECIMAL(4,1),
+  separate_mileage BOOLEAN     NOT NULL DEFAULT FALSE,  -- true = mileage/tolls for this gig are tracked leg-by-leg in travel_legs instead
   notes        TEXT,
   created_at   TIMESTAMP       DEFAULT CURRENT_TIMESTAMP,
   updated_at   TIMESTAMP       DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,

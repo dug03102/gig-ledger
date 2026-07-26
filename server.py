@@ -108,6 +108,7 @@ def row_to_gig(row):
         "datePaid": row["date_paid"].isoformat() if row["date_paid"] else None,
         "innings": float(row["innings"]) if row["innings"] is not None else None,
         "championship": bool(row["championship"]),
+        "separateMileage": bool(row["separate_mileage"]),
         "notes": row["notes"],
     }
 
@@ -180,14 +181,15 @@ def create_gig():
                 INSERT INTO gigs
                   (id, sport, event_date, event, level, location, roles,
                    paid, amount, mileage, tolls, toll_amount, check_no,
-                   date_paid, innings, championship, notes)
-                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                   date_paid, innings, championship, separate_mileage, notes)
+                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
             """, (
                 new_id, g.get('sport'), g.get('date'), g.get('event'),
                 g.get('level'), g.get('location'), json.dumps(g.get('roles') or []),
                 bool(g.get('paid')), g.get('amount') or 0, g.get('mileage') or 0,
                 bool(g.get('tolls')), g.get('tollAmount') or 0, g.get('checkNo'),
-                g.get('datePaid'), g.get('innings'), bool(g.get('championship')), g.get('notes')
+                g.get('datePaid'), g.get('innings'), bool(g.get('championship')),
+                bool(g.get('separateMileage')), g.get('notes')
             ))
         conn.commit()
         g['id'] = new_id
@@ -206,14 +208,16 @@ def update_gig(gig_id):
                 UPDATE gigs SET
                   sport=%s, event_date=%s, event=%s, level=%s, location=%s, roles=%s,
                   paid=%s, amount=%s, mileage=%s, tolls=%s, toll_amount=%s,
-                  check_no=%s, date_paid=%s, innings=%s, championship=%s, notes=%s
+                  check_no=%s, date_paid=%s, innings=%s, championship=%s,
+                  separate_mileage=%s, notes=%s
                 WHERE id=%s
             """, (
                 g.get('sport'), g.get('date'), g.get('event'), g.get('level'),
                 g.get('location'), json.dumps(g.get('roles') or []),
                 bool(g.get('paid')), g.get('amount') or 0, g.get('mileage') or 0,
                 bool(g.get('tolls')), g.get('tollAmount') or 0, g.get('checkNo'),
-                g.get('datePaid'), g.get('innings'), bool(g.get('championship')), g.get('notes'),
+                g.get('datePaid'), g.get('innings'), bool(g.get('championship')),
+                bool(g.get('separateMileage')), g.get('notes'),
                 gig_id
             ))
             if cur.rowcount == 0:
