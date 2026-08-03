@@ -232,6 +232,17 @@
   .multiselect-option{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:5px;font-size:13px;cursor:pointer;}
   .multiselect-option:hover{background:var(--cream);}
   .multiselect-option input{margin:0;}
+  .roles-selected{margin-top:8px;}
+  .roles-selected:empty{margin-top:0;}
+  .role-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 4px;border-bottom:1px solid var(--line,#e5ddc8);font-size:13px;}
+  .role-row:last-child{border-bottom:none;}
+  .role-row .role-name{flex:1;}
+  .role-row select{height:28px;font-size:12px;padding:0 4px;width:auto;}
+  .role-row label{display:flex;align-items:center;gap:4px;font-size:12px;white-space:nowrap;cursor:pointer;}
+  .role-row label input{width:14px;height:14px;margin:0;}
+  .role-row .role-remove{cursor:pointer;color:var(--ink-soft);font-size:13px;}
+  .roles-preview{margin-top:6px;font-size:12px;color:var(--ink-soft);}
+  .roles-preview:empty{margin-top:0;}
   .hidden{display:none !important;}
 </style>
 </head>
@@ -287,6 +298,21 @@
       <div class="field">
         <label for="f-level">Level</label>
         <select id="f-level"></select>
+      </div>
+      <div class="field" id="f-rolelevel-wrap">
+        <label for="f-rolelevel">Role level</label>
+        <select id="f-rolelevel">
+          <option value="">All</option>
+          <option value="Head">Head</option>
+          <option value="Crew">Crew</option>
+        </select>
+      </div>
+      <div class="field" id="f-para-wrap" style="justify-content:flex-end;">
+        <label for="f-para" style="visibility:hidden;">Para</label>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <input type="checkbox" id="f-para" style="width:18px;height:18px;">
+          <label for="f-para" style="margin:0;cursor:pointer;white-space:nowrap;">Para only</label>
+        </div>
       </div>
       <div class="field">
         <label for="f-paid">Payment</label>
@@ -664,6 +690,8 @@
           <button type="button" class="multiselect-toggle" id="m-roles-toggle"><span class="ph">Select role(s)...</span></button>
           <div class="multiselect-panel" id="m-roles-panel"></div>
         </div>
+        <div id="m-roles-selected" class="roles-selected"></div>
+        <div id="m-roles-preview" class="roles-preview"></div>
       </div>
       <div class="full" id="m-roles-baseball-wrap"><label>Role</label>
         <select id="m-roles-baseball"></select>
@@ -907,6 +935,31 @@ function uniqueSorted(arr){
   return [...new Set(arr.filter(Boolean))].sort();
 }
 
+// Roles can be legacy plain strings (e.g. "EDM") or, once edited under the
+// new UI, objects like {role:"EDM", roleLevel:"Head", para:true}. Both
+// shapes are supported everywhere roles are read so old gigs keep working
+// without a backfill.
+function roleEntryName(r){ return typeof r === 'string' ? r : (r.role||''); }
+function roleEntryLevel(r){ return typeof r === 'string' ? '' : (r.roleLevel||''); }
+function roleEntryPara(r){ return typeof r === 'string' ? false : !!r.para; }
+function formatRoleEntry(r){
+  if(typeof r === 'string') return r;
+  const parts = [];
+  if(r.roleLevel) parts.push(r.roleLevel);
+  if(r.para) parts.push('Para');
+  parts.push(r.role);
+  return parts.join(' ');
+}
+function formatRoles(roles){
+  return (roles||[]).map(formatRoleEntry).join(' | ');
+}
+function gigHasRoleLevel(g, level){
+  return (g.roles||[]).some(r=>roleEntryLevel(r)===level);
+}
+function gigHasPara(g){
+  return (g.roles||[]).some(r=>roleEntryPara(r));
+}
+
 function populateFilterOptions(){
   const years = uniqueSorted(gigs.map(g => g.date ? g.date.slice(0,4) : null)).sort((a,b)=>b-a);
   const yearSel = document.getElementById('f-year');
@@ -921,6 +974,17 @@ function populateFilterOptions(){
   const levels = uniqueSorted(levelSource.map(g=>g.level));
   levelSel.innerHTML = '<option value="">All levels</option>' + levels.map(l=>`<option value="${l}">${l}</option>`).join('');
   if(levels.includes(prevLevel)) levelSel.value = prevLevel;
+
+  // Role level (Head/Crew) and Para only apply to Track & Field gigs
+  const rolelevelWrap = document.getElementById('f-rolelevel-wrap');
+  const paraWrap = document.getElementById('f-para-wrap');
+  const hideRoleFilters = sport === 'Baseball';
+  rolelevelWrap.classList.toggle('hidden', hideRoleFilters);
+  paraWrap.classList.toggle('hidden', hideRoleFilters);
+  if(hideRoleFilters){
+    document.getElementById('f-rolelevel').value = '';
+    document.getElementById('f-para').checked = false;
+  }
 }
 
 function getRelativeCutoff(nId, unitId){
@@ -940,6 +1004,8 @@ function getFiltered(){
   const year = document.getElementById('f-year').value;
   const sport = document.getElementById('f-sport').value;
   const level = document.getElementById('f-level').value;
+  const roleLevel = document.getElementById('f-rolelevel').value;
+  const paraOnly = document.getElementById('f-para').checked;
   const paid = document.getElementById('f-paid').value;
   const search = document.getElementById('f-search').value.trim().toLowerCase();
   const championshipOnly = document.getElementById('f-championship').checked;
@@ -953,6 +1019,8 @@ function getFiltered(){
     if(cutoff && (!g.date || g.date < cutoff)) return false;
     if(sport && g.sport!==sport) return false;
     if(level && g.level!==level) return false;
+    if(roleLevel && !gigHasRoleLevel(g, roleLevel)) return false;
+    if(paraOnly && !gigHasPara(g)) return false;
     if(paid==='paid' && !g.paid) return false;
     if(paid==='unpaid' && g.paid) return false;
     if(championshipOnly && !g.championship) return false;
@@ -1033,7 +1101,7 @@ function renderCharts(filtered){
 }
 
 function renderTable(filtered){
-  const rows = filtered.map(g=>({...g, rolesStr:(g.roles||[]).join(', ')}));
+  const rows = filtered.map(g=>({...g, rolesStr:formatRoles(g.roles).replace(/ \| /g, ', ')}));
   rows.sort((a,b)=>{
     let av = a[sortKey], bv = b[sortKey];
     if(sortKey==='amount' || sortKey==='mileage'){ av = av||0; bv = bv||0; return (av-bv)*sortDir; }
@@ -1105,36 +1173,90 @@ function populateLevelSelect(sport, currentLevel){
   sel.value = currentLevel || '';
 }
 
-let currentRoleSelection = [];
+let currentRoleSelection = []; // array of {role, roleLevel, para}
 
 function updateRolesToggleLabel(){
   const btn = document.getElementById('m-roles-toggle');
   if(currentRoleSelection.length===0){
     btn.innerHTML = '<span class="ph">Select role(s)...</span>';
   } else {
-    btn.innerHTML = `<span>${currentRoleSelection.join(', ')}</span>`;
+    btn.innerHTML = `<span>${currentRoleSelection.map(roleEntryName).join(', ')}</span>`;
   }
+}
+
+function updateRolesPreview(){
+  const preview = document.getElementById('m-roles-preview');
+  preview.textContent = currentRoleSelection.length ? formatRoles(currentRoleSelection) : '';
+}
+
+function renderSelectedRolesList(){
+  const wrap = document.getElementById('m-roles-selected');
+  wrap.innerHTML = currentRoleSelection.map((r,i)=>`
+    <div class="role-row" data-idx="${i}">
+      <span class="role-name">${r.role}</span>
+      <select data-field="roleLevel" data-idx="${i}">
+        <option value="">&mdash;</option>
+        <option value="Head" ${r.roleLevel==='Head'?'selected':''}>Head</option>
+        <option value="Crew" ${r.roleLevel==='Crew'?'selected':''}>Crew</option>
+      </select>
+      <label><input type="checkbox" data-field="para" data-idx="${i}" ${r.para?'checked':''}> Para</label>
+      <span class="role-remove" data-remove="${i}" title="Remove role">✕</span>
+    </div>
+  `).join('');
+  wrap.querySelectorAll('select[data-field="roleLevel"]').forEach(sel=>{
+    sel.addEventListener('change', ()=>{
+      currentRoleSelection[parseInt(sel.getAttribute('data-idx'))].roleLevel = sel.value;
+      updateRolesPreview();
+    });
+  });
+  wrap.querySelectorAll('input[data-field="para"]').forEach(cb=>{
+    cb.addEventListener('change', ()=>{
+      currentRoleSelection[parseInt(cb.getAttribute('data-idx'))].para = cb.checked;
+      updateRolesPreview();
+    });
+  });
+  wrap.querySelectorAll('[data-remove]').forEach(x=>{
+    x.addEventListener('click', ()=>{
+      const idx = parseInt(x.getAttribute('data-remove'));
+      const removedRole = currentRoleSelection[idx].role;
+      currentRoleSelection.splice(idx,1);
+      const cb = document.querySelector(`#m-roles-panel input[type=checkbox][value="${CSS.escape(removedRole)}"]`);
+      if(cb) cb.checked = false;
+      updateRolesToggleLabel();
+      renderSelectedRolesList();
+      updateRolesPreview();
+    });
+  });
 }
 
 function populateRolesMultiselect(sport, currentRoles){
   const panel = document.getElementById('m-roles-panel');
   const options = (ROLES_BY_SPORT[sport] || []).slice();
-  (currentRoles||[]).forEach(r=>{ if(!options.includes(r)) options.push(r); });
-  currentRoleSelection = (currentRoles||[]).slice();
+  (currentRoles||[]).forEach(r=>{ const name = roleEntryName(r); if(!options.includes(name)) options.push(name); });
+  currentRoleSelection = (currentRoles||[]).map(r=>({
+    role: roleEntryName(r), roleLevel: roleEntryLevel(r), para: roleEntryPara(r)
+  }));
   panel.innerHTML = options.map(r=>`
     <label class="multiselect-option">
-      <input type="checkbox" value="${r}" ${currentRoleSelection.includes(r)?'checked':''}>
+      <input type="checkbox" value="${r}" ${currentRoleSelection.some(x=>x.role===r)?'checked':''}>
       <span>${r}</span>
     </label>
   `).join('');
   panel.querySelectorAll('input[type=checkbox]').forEach(cb=>{
     cb.addEventListener('change', ()=>{
-      if(cb.checked){ if(!currentRoleSelection.includes(cb.value)) currentRoleSelection.push(cb.value); }
-      else { currentRoleSelection = currentRoleSelection.filter(r=>r!==cb.value); }
+      if(cb.checked){
+        if(!currentRoleSelection.some(x=>x.role===cb.value)) currentRoleSelection.push({role:cb.value, roleLevel:'', para:false});
+      } else {
+        currentRoleSelection = currentRoleSelection.filter(x=>x.role!==cb.value);
+      }
       updateRolesToggleLabel();
+      renderSelectedRolesList();
+      updateRolesPreview();
     });
   });
   updateRolesToggleLabel();
+  renderSelectedRolesList();
+  updateRolesPreview();
 }
 
 function populateRolesSingleSelect(sport, currentRoles){
@@ -1150,6 +1272,8 @@ function updateRolesUIForSport(sport, currentRoles){
   if(sport === 'Baseball'){
     document.getElementById('m-roles-track-wrap').classList.add('hidden');
     document.getElementById('m-roles-baseball-wrap').classList.remove('hidden');
+    document.getElementById('m-roles-selected').innerHTML = '';
+    document.getElementById('m-roles-preview').textContent = '';
     populateRolesSingleSelect(sport, currentRoles);
   } else {
     document.getElementById('m-roles-baseball-wrap').classList.add('hidden');
@@ -1412,7 +1536,7 @@ function exportCSV(){
   const headers = ['Date','Sport','Event','Level','Location','Roles','Paid','Amount','Mileage','Tolls','TollAmount','CheckNo','DatePaid','Innings','Championship','SeparateMileage','Notes'];
   const lines = [headers.join(',')];
   filtered.forEach(g=>{
-    const row = [g.date, g.sport, g.event, g.level, g.location, (g.roles||[]).join(' | '), g.paid?'Yes':'No', g.amount, g.mileage, g.tolls?'Yes':'No', g.tollAmount, g.checkNo, g.datePaid, g.innings, g.championship?'Yes':'No', g.separateMileage?'Yes':'No', g.notes]
+    const row = [g.date, g.sport, g.event, g.level, g.location, formatRoles(g.roles), g.paid?'Yes':'No', g.amount, g.mileage, g.tolls?'Yes':'No', g.tollAmount, g.checkNo, g.datePaid, g.innings, g.championship?'Yes':'No', g.separateMileage?'Yes':'No', g.notes]
       .map(v=>`"${(v===null||v===undefined?'':v).toString().replace(/"/g,'""')}"`);
     lines.push(row.join(','));
   });
@@ -1428,7 +1552,7 @@ function exportResumeCSV(){
   const headers = ['Date','Event','Level','Roles','Championship'];
   const lines = [headers.join(',')];
   filtered.forEach(g=>{
-    const row = [g.date, g.event, g.level, (g.roles||[]).join(' | '), g.championship?'Yes':'No']
+    const row = [g.date, g.event, g.level, formatRoles(g.roles), g.championship?'Yes':'No']
       .map(v=>`"${(v===null||v===undefined?'':v).toString().replace(/"/g,'""')}"`);
     lines.push(row.join(','));
   });
@@ -1468,6 +1592,8 @@ document.getElementById('f-relative-unit').addEventListener('change', ()=>{
 });
 document.getElementById('f-sport').addEventListener('change', render);
 document.getElementById('f-level').addEventListener('change', render);
+document.getElementById('f-rolelevel').addEventListener('change', render);
+document.getElementById('f-para').addEventListener('change', render);
 document.getElementById('f-paid').addEventListener('change', render);
 document.getElementById('f-search').addEventListener('input', render);
 document.getElementById('f-championship').addEventListener('change', render);
@@ -1477,6 +1603,8 @@ document.getElementById('btn-reset').addEventListener('click', ()=>{
   document.getElementById('f-relative-unit').value='months';
   document.getElementById('f-sport').value='';
   document.getElementById('f-level').value='';
+  document.getElementById('f-rolelevel').value='';
+  document.getElementById('f-para').checked = false;
   document.getElementById('f-paid').value='';
   document.getElementById('f-search').value='';
   document.getElementById('f-championship').checked = false;
@@ -2752,7 +2880,8 @@ function getRoleCounts(sport, year){
     if(g.sport!==sport) return;
     if(year && (!g.date || g.date.slice(0,4)!==year)) return;
     (g.roles||[]).forEach(r=>{
-      counts[r] = (counts[r]||0) + 1;
+      const name = roleEntryName(r);
+      counts[name] = (counts[name]||0) + 1;
     });
   });
   return counts;
