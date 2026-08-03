@@ -240,6 +240,7 @@
   .role-row select{height:28px;font-size:12px;padding:0 4px;width:auto;}
   .role-row label{display:flex;align-items:center;gap:4px;font-size:12px;white-space:nowrap;cursor:pointer;}
   .role-row label input{width:14px;height:14px;margin:0;}
+  .role-row .role-dup{cursor:pointer;color:var(--ink-soft);font-size:15px;font-weight:600;padding:0 2px;}
   .role-row .role-remove{cursor:pointer;color:var(--ink-soft);font-size:13px;}
   .roles-preview{margin-top:6px;font-size:12px;color:var(--ink-soft);}
   .roles-preview:empty{margin-top:0;}
@@ -1200,6 +1201,7 @@ function renderSelectedRolesList(){
         <option value="Crew" ${r.roleLevel==='Crew'?'selected':''}>Crew</option>
       </select>
       <label><input type="checkbox" data-field="para" data-idx="${i}" ${r.para?'checked':''}> Para</label>
+      <span class="role-dup" data-dup="${i}" title="Add this role again (e.g. open + Para)">+</span>
       <span class="role-remove" data-remove="${i}" title="Remove role">✕</span>
     </div>
   `).join('');
@@ -1215,13 +1217,27 @@ function renderSelectedRolesList(){
       updateRolesPreview();
     });
   });
+  wrap.querySelectorAll('[data-dup]').forEach(x=>{
+    x.addEventListener('click', ()=>{
+      const idx = parseInt(x.getAttribute('data-dup'));
+      const src = currentRoleSelection[idx];
+      // Default the duplicate to the opposite Para state so the common
+      // "open + Para of the same event" case takes one click.
+      currentRoleSelection.splice(idx+1, 0, {role: src.role, roleLevel: src.roleLevel, para: !src.para});
+      renderSelectedRolesList();
+      updateRolesPreview();
+    });
+  });
   wrap.querySelectorAll('[data-remove]').forEach(x=>{
     x.addEventListener('click', ()=>{
       const idx = parseInt(x.getAttribute('data-remove'));
       const removedRole = currentRoleSelection[idx].role;
       currentRoleSelection.splice(idx,1);
-      const cb = document.querySelector(`#m-roles-panel input[type=checkbox][value="${CSS.escape(removedRole)}"]`);
-      if(cb) cb.checked = false;
+      const stillPresent = currentRoleSelection.some(r=>r.role===removedRole);
+      if(!stillPresent){
+        const cb = document.querySelector(`#m-roles-panel input[type=checkbox][value="${CSS.escape(removedRole)}"]`);
+        if(cb) cb.checked = false;
+      }
       updateRolesToggleLabel();
       renderSelectedRolesList();
       updateRolesPreview();
