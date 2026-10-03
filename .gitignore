@@ -16,3 +16,5 @@ __pycache__/
 Log
 *.old
 tmp/
+config.py.bak*
+status.output
